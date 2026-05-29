@@ -1,0 +1,77 @@
+  <v-dialog :model-value="modelValue" max-width="520" persistent @update:model-value="$emit('update:modelValue', $event)">
+    <v-card rounded="xl">
+      <v-card-title class="pa-6 pb-2 d-flex align-center justify-space-between">
+        <div class="d-flex align-center ga-2">
+          <v-icon :icon="user ? 'mdi-account-edit' : 'mdi-account-plus'" color="primary" />
+          {{ user ? 'Edit User' : 'New User' }}
+        </div>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="close" />
+      </v-card-title>
+
+      <v-card-text class="pa-6 pt-3">
+        <v-alert
+          v-if="error"
+          type="error"
+          variant="tonal"
+          class="mb-4"
+          density="compact"
+          :text="error"
+        />
+
+        <v-alert
+          v-if="!user"
+          type="info"
+          variant="tonal"
+          icon="mdi-email-outline"
+          class="mb-4"
+          density="compact"
+          text="A password setup email will be sent automatically."
+        />
+
+        <v-form ref="formRef" @submit.prevent="handleSubmit">
+          <v-row dense>
+            <v-col cols="6">
+              <v-text-field
+                v-model="form.first_name"
+                label="First Name *"
+                variant="outlined"
+                :rules="[required]"
+                autofocus
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model="form.last_name"
+                label="Last Name *"
+                variant="outlined"
+                :rules="[required]"
+              />
+            </v-col>
+          </v-row>
+          <v-text-field
+            v-model="form.email"
+            label="Email *"
+            type="email"
+            variant="outlined"
+            class="mb-3"
+            :rules="[required, emailRule]"
+          />
+          <v-select
+            v-model="form.role"
+            label="Role *"
+            variant="outlined"
+            :items="roles"
+            :rules="[required]"
+          />
+        </v-form>
+      </v-card-text>
+
+      <v-card-actions class="pa-6 pt-0 ga-2">
+        <v-spacer />
+        <v-btn variant="text" @click="close">Cancel</v-btn>
+        <v-btn color="primary" variant="flat" :loading="saving" prepend-icon="mdi-content-save" @click="handleSubmit">
+          {{ user ? 'Save Changes' : 'Create User' }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

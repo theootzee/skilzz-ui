@@ -1,0 +1,27 @@
+  <div>
+    <PageHeader title="Activity Logs" />
+
+    <v-card rounded="xl" elevation="0" border class="mb-4">
+      <v-card-text class="d-flex ga-3 align-center flex-wrap pa-4">
+        <v-select
+          v-model="filters.action"
+          :items="[{ title: 'All actions', value: '' }, ...ACTIONS.map(a => ({ title: a, value: a }))]"
+          label="Filter by action"
+          variant="outlined"
+          density="compact"
+          hide-details
+          style="max-width:280px;"
+          @update:model-value="load()"
+        />
+        <v-btn variant="outlined" prepend-icon="mdi-refresh" @click="reset">Reset</v-btn>
+      </v-card-text>
+    </v-card>
+
+    <div v-if="loading" class="d-flex justify-center pa-12">
+      <v-progress-circular indeterminate color="primary" />
+    </div>
+
+    <v-alert v-else-if="!logs.length" type="info" variant="tonal" text="No logs found." />
+
+    <LogsTable v-else :logs="logs" :pagination="pagination" @page="load" />
+  </div>

@@ -1,0 +1,36 @@
+  <v-card rounded="xl" elevation="0" border>
+    <v-alert
+      v-if="!categories.length"
+      type="info"
+      variant="tonal"
+      class="ma-4"
+      text="No categories yet."
+    />
+    <v-table v-else>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Slug</th>
+          <th>Description</th>
+          <th>Quizzes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="cat in categories" :key="cat.id">
+          <td class="font-weight-medium">{{ cat.name }}</td>
+          <td><v-chip size="x-small" variant="outlined">{{ cat.slug }}</v-chip></td>
+          <td class="text-medium-emphasis text-body-2">{{ cat.description || '—' }}</td>
+          <td>
+            <v-chip size="small" variant="tonal" color="primary">{{ cat.quizzes_count ?? 0 }}</v-chip>
+          </td>
+          <td>
+            <div class="d-flex ga-1">
+              <v-btn icon="mdi-pencil" size="small" variant="text" color="primary" @click="$emit('edit', cat)" />
+              <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="$emit('delete', cat)" />
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
+  </v-card>

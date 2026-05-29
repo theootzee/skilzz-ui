@@ -1,0 +1,57 @@
+  <v-card rounded="xl" elevation="0" border height="100%" class="d-flex flex-column">
+    <v-card-title class="pt-4 pb-0 d-flex align-start justify-space-between">
+      <span style="font-size:1rem;line-height:1.4;flex:1;">{{ quiz.title }}</span>
+      <div class="d-flex ga-1 ml-2 flex-shrink-0">
+        <v-chip v-if="quiz.category" color="primary" size="x-small" variant="tonal">
+          {{ quiz.category.name }}
+        </v-chip>
+        <v-chip v-if="!quiz.is_active" color="error" size="x-small" variant="tonal">Inactive</v-chip>
+      </div>
+    </v-card-title>
+
+    <v-card-subtitle class="mt-1 mb-2" style="white-space:normal;min-height:2.4em;">
+      {{ quiz.description || 'No description.' }}
+    </v-card-subtitle>
+
+    <v-card-text class="d-flex flex-wrap ga-2 pt-0">
+      <v-chip size="small" variant="tonal" prepend-icon="mdi-help-circle-outline">
+        {{ quiz.questions_count ?? '?' }} Q
+      </v-chip>
+      <v-chip v-if="quiz.time_limit" size="small" variant="tonal" prepend-icon="mdi-timer-outline">
+        {{ quiz.time_limit }} min
+      </v-chip>
+      <v-chip size="small" variant="tonal" color="success" prepend-icon="mdi-trophy-outline">
+        Pass: {{ quiz.pass_score }} pts
+      </v-chip>
+      <v-chip v-if="!isCustomer && quiz.attempts_count !== undefined" size="small" variant="tonal" prepend-icon="mdi-account-check">
+        {{ quiz.attempts_count }} attempts
+      </v-chip>
+    </v-card-text>
+
+    <v-card-actions class="mt-auto pa-3">
+      <!-- Customer -->
+      <v-btn
+        v-if="isCustomer && quiz.is_active"
+        color="primary"
+        variant="flat"
+        block
+        prepend-icon="mdi-play"
+        :to="`/quizzes/${quiz.id}/take`"
+      >Take Quiz</v-btn>
+
+      <!-- Tester / Admin -->
+      <template v-else-if="!isCustomer">
+        <v-btn variant="tonal" size="small" prepend-icon="mdi-pencil" @click="$emit('edit', quiz)">Edit</v-btn>
+        <v-btn variant="tonal" size="small" prepend-icon="mdi-chart-bar" :to="`/quizzes/${quiz.id}/results`">Results</v-btn>
+        <v-btn variant="tonal" size="small" color="secondary" prepend-icon="mdi-account-plus" @click="$emit('assign', quiz)">Assign</v-btn>
+        <v-spacer />
+        <v-btn
+          color="error"
+          variant="tonal"
+          icon="mdi-delete"
+          size="small"
+          @click="$emit('delete', quiz)"
+        />
+      </template>
+    </v-card-actions>
+  </v-card>

@@ -1,0 +1,16 @@
+  <div v-if="categories.length" class="d-flex ga-2 flex-wrap mb-4">
+    <v-chip
+      :color="modelValue === null ? 'primary' : undefined"
+      :variant="modelValue === null ? 'flat' : 'outlined'"
+      class="cursor-pointer"
+      @click="$emit('update:modelValue', null)"
+    >All</v-chip>
+    <v-chip
+      v-for="cat in categories"
+      :key="cat.id"
+      :color="modelValue === cat.id ? 'primary' : undefined"
+      :variant="modelValue === cat.id ? 'flat' : 'outlined'"
+      class="cursor-pointer"
+      @click="$emit('update:modelValue', cat.id)"
+    >{{ cat.name }}</v-chip>
+  </div>

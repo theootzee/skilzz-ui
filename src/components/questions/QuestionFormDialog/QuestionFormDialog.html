@@ -1,0 +1,128 @@
+  <v-dialog :model-value="modelValue" max-width="680" persistent scrollable @update:model-value="$emit('update:modelValue', $event)">
+    <v-card rounded="xl">
+      <v-card-title class="pa-6 pb-2 d-flex align-center justify-space-between">
+        <div class="d-flex align-center ga-2">
+          <v-icon :icon="question ? 'mdi-help-box' : 'mdi-help-box-multiple'" color="primary" />
+          {{ question ? 'Edit Question' : 'Add Question' }}
+        </div>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="close" />
+      </v-card-title>
+
+      <v-divider />
+
+      <v-card-text class="pa-6">
+        <v-alert v-if="error" type="error" variant="tonal" class="mb-4" density="compact" :text="error" />
+
+        <v-form ref="formRef" @submit.prevent="handleSubmit">
+          <v-textarea
+            v-model="form.question_text"
+            label="Question text *"
+            variant="outlined"
+            rows="2"
+            auto-grow
+            class="mb-4"
+            :rules="[required]"
+            autofocus
+          />
+
+          <v-row dense class="mb-4">
+            <v-col cols="6">
+              <v-select
+                v-model="form.type"
+                label="Type"
+                variant="outlined"
+                :items="[
+                  { title: 'Single choice',   value: 'single' },
+                  { title: 'Multiple choice', value: 'multiple' },
+                ]"
+                hint="Single = one correct answer"
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.number="form.points"
+                label="Points"
+                type="number"
+                min="1"
+                variant="outlined"
+                :rules="[minOne]"
+              />
+            </v-col>
+          </v-row>
+
+          <div class="d-flex align-center justify-space-between mb-2">
+            <div class="text-subtitle-2 font-weight-bold">Answers</div>
+            <v-btn
+              size="small"
+              variant="tonal"
+              color="primary"
+              prepend-icon="mdi-plus"
+              @click="addAnswer"
+            >Add Answer</v-btn>
+          </div>
+
+          <v-alert
+            v-if="form.answers.length < 2"
+            type="warning"
+            variant="tonal"
+            density="compact"
+            class="mb-3"
+            text="At least 2 answers required."
+          />
+
+          <TransitionGroup name="answer-list">
+            <div
+              v-for="(ans, idx) in form.answers"
+              :key="idx"
+              class="answer-row mb-2"
+            >
+              <v-text-field
+                v-model="ans.answer_text"
+                :label="`Answer ${idx + 1} *`"
+                variant="outlined"
+                density="compact"
+                hide-details
+                :rules="[required]"
+                class="flex-grow-1"
+              />
+              <v-tooltip text="Mark as correct" location="top">
+                <template #activator="{ props: tp }">
+                  <v-btn
+                    v-bind="tp"
+                    :icon="ans.is_correct ? 'mdi-check-circle' : 'mdi-circle-outline'"
+                    :color="ans.is_correct ? 'success' : 'grey'"
+                    variant="text"
+                    size="small"
+                    @click="toggleCorrect(idx)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-btn
+                icon="mdi-close"
+                size="small"
+                variant="text"
+                color="error"
+                :disabled="form.answers.length <= 2"
+                @click="form.answers.splice(idx, 1)"
+              />
+            </div>
+          </TransitionGroup>
+        </v-form>
+      </v-card-text>
+
+      <v-divider />
+
+      <v-card-actions class="pa-6 ga-2">
+        <v-spacer />
+        <v-btn variant="text" @click="close">Cancel</v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          :loading="saving"
+          prepend-icon="mdi-content-save"
+          @click="handleSubmit"
+        >{{ question ? 'Save Changes' : 'Add Question' }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

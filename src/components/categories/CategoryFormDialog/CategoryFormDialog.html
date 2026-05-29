@@ -1,0 +1,41 @@
+  <v-dialog :model-value="modelValue" max-width="440" persistent @update:model-value="$emit('update:modelValue', $event)">
+    <v-card rounded="xl">
+      <v-card-title class="pa-6 pb-2 d-flex align-center justify-space-between">
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-tag" color="primary" />
+          {{ category ? 'Edit Category' : 'New Category' }}
+        </div>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="close" />
+      </v-card-title>
+
+      <v-card-text class="pa-6 pt-3">
+        <v-alert v-if="error" type="error" variant="tonal" class="mb-4" density="compact" :text="error" />
+
+        <v-form ref="formRef" @submit.prevent="handleSubmit">
+          <v-text-field
+            v-model="form.name"
+            label="Name *"
+            variant="outlined"
+            class="mb-3"
+            :rules="[required]"
+            autofocus
+          />
+          <v-textarea
+            v-model="form.description"
+            label="Description"
+            variant="outlined"
+            rows="2"
+            auto-grow
+          />
+        </v-form>
+      </v-card-text>
+
+      <v-card-actions class="pa-6 pt-0 ga-2">
+        <v-spacer />
+        <v-btn variant="text" @click="close">Cancel</v-btn>
+        <v-btn color="primary" variant="flat" :loading="saving" prepend-icon="mdi-content-save" @click="handleSubmit">
+          {{ category ? 'Save Changes' : 'Create' }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

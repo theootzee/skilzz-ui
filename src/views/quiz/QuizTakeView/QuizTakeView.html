@@ -1,0 +1,153 @@
+  <div>
+    <div v-if="state === 'loading'" class="d-flex justify-center align-center" style="min-height:400px;">
+      <v-progress-circular indeterminate color="primary" size="64" />
+    </div>
+
+    <!-- Result -->
+    <v-row v-else-if="state === 'result'" justify="center">
+      <v-col cols="12" sm="8" md="5">
+        <v-card rounded="xl" elevation="0" border class="text-center pa-8">
+          <div style="font-size:4rem;" class="mb-2">{{ result.passed ? '🎉' : '😞' }}</div>
+          <div class="text-h5 font-weight-bold mb-2">
+            {{ result.passed ? 'Congratulations!' : 'Better luck next time!' }}
+          </div>
+          <div class="text-h4 font-weight-black text-primary">
+            {{ result.score }} / {{ result.max_score }}
+          </div>
+          <div class="text-body-1 text-medium-emphasis">points</div>
+
+          <v-progress-linear
+            :model-value="result.percentage"
+            :color="result.passed ? 'success' : 'error'"
+            height="12"
+            rounded="pill"
+            class="my-4"
+          />
+
+          <div class="text-h6">{{ result.percentage }}%</div>
+          <v-chip
+            :color="result.passed ? 'success' : 'error'"
+            variant="flat"
+            size="large"
+            class="mt-2 mb-6"
+            :prepend-icon="result.passed ? 'mdi-check-circle' : 'mdi-close-circle'"
+          >{{ result.passed ? 'PASSED' : 'FAILED' }}</v-chip>
+
+          <div class="d-flex ga-3 justify-center">
+            <v-btn variant="outlined" :to="'/quizzes'">All Quizzes</v-btn>
+            <v-btn color="primary" :to="'/my-results'">My Results</v-btn>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <!-- Quiz -->
+    <template v-else-if="state === 'quiz'">
+      <!-- Header -->
+      <v-card rounded="xl" elevation="0" border class="mb-4 pa-4">
+        <div class="d-flex align-center justify-space-between mb-3">
+          <div>
+            <div class="text-h6 font-weight-bold">{{ quiz.title }}</div>
+            <div class="text-body-2 text-medium-emphasis">{{ quiz.description }}</div>
+          </div>
+          <v-chip
+            v-if="timeLeft !== null"
+            :color="timeLeft < 60 ? 'error' : 'primary'"
+            variant="flat"
+            size="large"
+            prepend-icon="mdi-timer"
+            class="text-h6 font-weight-bold"
+          >{{ formatTime(timeLeft) }}</v-chip>
+        </div>
+        <v-progress-linear
+          :model-value="progress"
+          color="primary"
+          height="6"
+          rounded="pill"
+        />
+        <div class="text-caption text-medium-emphasis mt-1">
+          Question {{ currentIndex + 1 }} of {{ quiz.questions.length }}
+        </div>
+      </v-card>
+
+      <!-- Question card -->
+      <v-card rounded="xl" elevation="0" border class="mb-4">
+        <v-card-text class="pa-6">
+          <v-chip
+            :color="currentQuestion.type === 'multiple' ? 'blue' : 'green'"
+            variant="tonal"
+            size="small"
+            class="mb-4"
+          >{{ currentQuestion.type === 'multiple' ? 'Multiple choice' : 'Single choice' }}</v-chip>
+
+          <div class="text-h6 font-weight-bold mb-1">{{ currentQuestion.question_text }}</div>
+          <div class="text-caption text-medium-emphasis mb-4">
+            {{ currentQuestion.points }} point{{ currentQuestion.points !== 1 ? 's' : '' }}
+          </div>
+
+          <v-row>
+            <v-col
+              v-for="answer in currentQuestion.answers"
+              :key="answer.id"
+              cols="12"
+              sm="6"
+            >
+              <v-card
+                rounded="lg"
+                :color="isSelected(answer.id) ? 'primary' : undefined"
+                :variant="isSelected(answer.id) ? 'tonal' : 'outlined'"
+                class="cursor-pointer answer-card"
+                @click="toggleAnswer(answer.id)"
+              >
+                <v-card-text class="d-flex align-center ga-3 pa-4">
+                  <v-icon
+                    :icon="isSelected(answer.id) ? 'mdi-check-circle' : 'mdi-circle-outline'"
+                    :color="isSelected(answer.id) ? 'primary' : 'grey'"
+                  />
+                  <span :class="isSelected(answer.id) ? 'font-weight-medium' : ''">{{ answer.answer_text }}</span>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
+
+      <!-- Navigation -->
+      <div class="d-flex align-center justify-space-between">
+        <v-btn
+          variant="outlined"
+          prepend-icon="mdi-arrow-left"
+          :disabled="currentIndex === 0"
+          @click="currentIndex--"
+        >Prev</v-btn>
+
+        <div class="d-flex ga-1">
+          <v-btn
+            v-for="(_, i) in quiz.questions"
+            :key="i"
+            :color="i === currentIndex ? 'primary' : (hasAnswer(i) ? 'primary' : undefined)"
+            :variant="i === currentIndex ? 'flat' : (hasAnswer(i) ? 'tonal' : 'outlined')"
+            size="x-small"
+            icon
+            style="min-width:28px;width:28px;height:28px;"
+            @click="currentIndex = i"
+          >{{ i + 1 }}</v-btn>
+        </div>
+
+        <v-btn
+          v-if="currentIndex < quiz.questions.length - 1"
+          color="primary"
+          append-icon="mdi-arrow-right"
+          @click="currentIndex++"
+        >Next</v-btn>
+        <v-btn
+          v-else
+          color="success"
+          variant="flat"
+          prepend-icon="mdi-send"
+          :loading="submitting"
+          @click="handleSubmit"
+        >Submit Quiz</v-btn>
+      </div>
+    </template>
+  </div>

@@ -1,0 +1,43 @@
+  <v-card rounded="xl" elevation="0" border>
+    <v-table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-if="!users.length">
+          <td colspan="5" class="text-center text-medium-emphasis pa-8">No users found.</td>
+        </tr>
+        <tr v-for="user in users" :key="user.id">
+          <td>
+            <div class="d-flex align-center ga-3">
+              <v-avatar color="primary" size="36">
+                <span class="text-caption font-weight-bold text-white">
+                  {{ initials(user) }}
+                </span>
+              </v-avatar>
+              <div>
+                <div class="font-weight-medium">{{ user.full_name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-medium-emphasis">{{ user.email }}</td>
+          <td>
+            <v-chip :color="roleColor(user.role)" variant="tonal" size="small">{{ user.role }}</v-chip>
+          </td>
+          <td class="text-caption text-medium-emphasis">{{ formatDate(user.created_at) }}</td>
+          <td>
+            <div class="d-flex ga-1">
+              <v-btn icon="mdi-pencil" size="small" variant="text" color="primary" @click="$emit('edit', user)" />
+              <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="$emit('delete', user)" />
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
+  </v-card>

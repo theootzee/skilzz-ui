@@ -1,0 +1,14 @@
+.stat-card {
+  cursor: pointer;
+  transition: all .15s;
+}
+.stat-card:hover {
+  border-color: rgb(var(--v-theme-primary)) !important;
+}
+.stat-active {
+  border-color: rgb(var(--v-theme-primary)) !important;
+  background: rgba(var(--v-theme-primary), .04);
+}
+.border-b { border-bottom: 1px solid rgba(0,0,0,.08); }
+.border-t { border-top:    1px solid rgba(0,0,0,.08); }
+.font-weight-semibold { font-weight: 600; }

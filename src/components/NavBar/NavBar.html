@@ -1,0 +1,24 @@
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <RouterLink to="/dashboard">⚡ Skilzz</RouterLink>
+    </div>
+
+    <div class="navbar-links">
+      <RouterLink to="/quizzes">Quizzes</RouterLink>
+
+      <RouterLink v-if="auth.isCustomer" to="/my-results">My Results</RouterLink>
+
+      <template v-if="auth.isAdmin">
+        <RouterLink to="/admin/users">Users</RouterLink>
+        <RouterLink to="/admin/categories">Categories</RouterLink>
+        <RouterLink to="/admin/results">All Results</RouterLink>
+        <RouterLink to="/admin/logs">Logs</RouterLink>
+      </template>
+    </div>
+
+    <div class="navbar-user">
+      <span class="user-name">{{ auth.user?.name }}</span>
+      <span :class="`badge badge-${auth.user?.role}`">{{ auth.user?.role }}</span>
+      <button class="btn btn-secondary btn-sm" @click="handleLogout">Logout</button>
+    </div>
+  </nav>

@@ -1,0 +1,15 @@
+  <v-app>
+    <template v-if="auth.isAuthenticated">
+      <AppBar />
+      <v-main style="background:#f0f4f8;">
+        <v-container fluid class="pa-6">
+          <RouterView />
+        </v-container>
+      </v-main>
+    </template>
+
+    <template v-else>
+      <!-- Auth pages manage their own full-screen layout -->
+      <RouterView />
+    </template>
+  </v-app>

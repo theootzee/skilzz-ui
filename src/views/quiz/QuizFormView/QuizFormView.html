@@ -1,0 +1,73 @@
+  <div>
+    <PageHeader :title="quiz?.title || 'Quiz'">
+      <div class="d-flex ga-2">
+        <v-btn variant="outlined" prepend-icon="mdi-pencil" @click="editDialog = true">Edit Details</v-btn>
+        <v-btn variant="outlined" prepend-icon="mdi-arrow-left" :to="'/quizzes'">Back</v-btn>
+      </div>
+    </PageHeader>
+
+    <!-- Quiz info chips -->
+    <div v-if="quiz" class="d-flex flex-wrap ga-2 mb-6">
+      <v-chip prepend-icon="mdi-tag" color="primary" variant="tonal" size="small">
+        {{ quiz.category?.name ?? 'No category' }}
+      </v-chip>
+      <v-chip prepend-icon="mdi-trophy" color="success" variant="tonal" size="small">
+        Pass: {{ quiz.pass_score }} pts
+      </v-chip>
+      <v-chip v-if="quiz.time_limit" prepend-icon="mdi-timer" variant="tonal" size="small">
+        {{ quiz.time_limit }} min
+      </v-chip>
+      <v-chip
+        :color="quiz.is_active ? 'success' : 'error'"
+        :prepend-icon="quiz.is_active ? 'mdi-eye' : 'mdi-eye-off'"
+        variant="tonal"
+        size="small"
+      >{{ quiz.is_active ? 'Active' : 'Inactive' }}</v-chip>
+    </div>
+
+    <!-- Questions -->
+    <v-card rounded="xl" elevation="0" border>
+      <v-card-title class="pa-5 pb-0 d-flex justify-space-between align-center">
+        <span>Questions <v-chip size="x-small" variant="tonal">{{ quiz?.questions?.length ?? 0 }}</v-chip></span>
+        <v-btn color="primary" size="small" prepend-icon="mdi-plus" @click="openAddQuestion">
+          Add Question
+        </v-btn>
+      </v-card-title>
+
+      <v-card-text class="pa-5">
+        <div v-if="loadingQuiz" class="d-flex justify-center pa-8">
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+        <QuestionList
+          v-else
+          :questions="quiz?.questions ?? []"
+          @edit="openEditQuestion"
+          @delete="openDeleteQuestion"
+        />
+      </v-card-text>
+    </v-card>
+
+    <!-- Edit quiz details dialog -->
+    <QuizFormDialog
+      v-model="editDialog"
+      :quiz="quiz"
+      @saved="onQuizSaved"
+    />
+
+    <!-- Add / Edit question dialog -->
+    <QuestionFormDialog
+      v-model="questionDialog"
+      :question="selectedQuestion"
+      @saved="onQuestionSaved"
+    />
+
+    <!-- Delete question confirm -->
+    <ConfirmDialog
+      v-model="deleteDialog"
+      title="Delete Question?"
+      :message="`Delete this question and all its answers?`"
+      confirm-label="Delete"
+      :loading="deleting"
+      @confirm="doDeleteQuestion"
+    />
+  </div>

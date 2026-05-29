@@ -1,0 +1,20 @@
+  <div>
+    <PageHeader title="Categories">
+      <v-btn color="primary" prepend-icon="mdi-plus" @click="openCreate">New Category</v-btn>
+    </PageHeader>
+
+    <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" />
+
+    <CategoryTable :categories="categoryStore.categories" @edit="openEdit" @delete="openDelete" />
+
+    <CategoryFormDialog v-model="formDialog" :category="selected" @saved="onSaved" />
+
+    <ConfirmDialog
+      v-model="deleteDialog"
+      title="Delete Category?"
+      :message="`Delete '${selected?.name}'? Quizzes won't be deleted.`"
+      confirm-label="Delete"
+      :loading="deleting"
+      @confirm="doDelete"
+    />
+  </div>

@@ -1,0 +1,48 @@
+  <div>
+    <v-alert
+      v-if="!questions.length"
+      type="info"
+      variant="tonal"
+      icon="mdi-help-circle-outline"
+      text="No questions yet. Add your first question."
+      class="mb-0"
+    />
+
+    <v-card
+      v-for="(question, qi) in questions"
+      :key="question.id"
+      rounded="lg"
+      elevation="0"
+      border
+      class="mb-3"
+    >
+      <v-card-title class="d-flex align-center ga-2 pa-3 pb-1" style="font-size:.9rem;">
+        <v-avatar color="primary" size="26" class="text-caption font-weight-bold flex-shrink-0">
+          {{ qi + 1 }}
+        </v-avatar>
+        <span class="flex-grow-1 text-body-1 font-weight-medium">{{ question.question_text }}</span>
+        <v-chip :color="question.type === 'multiple' ? 'blue' : 'green'" size="x-small" variant="tonal">
+          {{ question.type }}
+        </v-chip>
+        <v-chip size="x-small" variant="tonal" prepend-icon="mdi-star">
+          {{ question.points }} pt
+        </v-chip>
+        <v-btn icon="mdi-pencil" size="x-small" variant="text" color="primary" @click="$emit('edit', question)" />
+        <v-btn icon="mdi-delete" size="x-small" variant="text" color="error" @click="$emit('delete', question)" />
+      </v-card-title>
+
+      <v-card-text class="pa-3 pt-1">
+        <div v-for="answer in question.answers" :key="answer.id" class="d-flex align-center ga-2 mb-1">
+          <v-icon
+            :icon="answer.is_correct ? 'mdi-check-circle' : 'mdi-circle-outline'"
+            :color="answer.is_correct ? 'success' : 'grey-lighten-1'"
+            size="16"
+          />
+          <span
+            :class="answer.is_correct ? 'text-success font-weight-medium' : 'text-medium-emphasis'"
+            style="font-size:.85rem;"
+          >{{ answer.answer_text }}</span>
+        </div>
+      </v-card-text>
+    </v-card>
+  </div>

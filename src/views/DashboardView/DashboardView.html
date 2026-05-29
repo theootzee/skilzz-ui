@@ -1,0 +1,78 @@
+  <div>
+    <div class="text-h5 font-weight-bold mb-6">
+      Welcome back, {{ auth.user?.first_name }} 👋
+    </div>
+
+    <!-- Admin: upravljanje korisnicima -->
+    <template v-if="auth.isAdmin">
+      <v-row>
+        <v-col v-for="stat in adminStats" :key="stat.label" cols="12" sm="6" md="3">
+          <v-card rounded="xl" elevation="0" border>
+            <v-card-text class="text-center pa-6">
+              <v-icon :icon="stat.icon" :color="stat.color" size="36" class="mb-2" />
+              <div class="text-h4 font-weight-black" :class="`text-${stat.color}`">
+                {{ stat.value ?? '…' }}
+              </div>
+              <div class="text-body-2 text-medium-emphasis mt-1">{{ stat.label }}</div>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+      <v-row class="mt-2">
+        <v-col cols="12" md="6">
+          <v-card rounded="xl" elevation="0" border class="pa-2">
+            <v-card-title>User Management</v-card-title>
+            <v-card-subtitle>Create and manage admin, tester and customer accounts.</v-card-subtitle>
+            <v-card-actions class="pa-4">
+              <v-btn color="primary" prepend-icon="mdi-account-plus" :to="'/admin/users'">Manage Users</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+
+    <!-- Tester: kvizovi i kategorije -->
+    <template v-else-if="auth.isTester">
+      <v-row>
+        <v-col v-for="stat in testerStats" :key="stat.label" cols="12" sm="6" md="3">
+          <v-card rounded="xl" elevation="0" border>
+            <v-card-text class="text-center pa-6">
+              <v-icon :icon="stat.icon" :color="stat.color" size="36" class="mb-2" />
+              <div class="text-h4 font-weight-black" :class="`text-${stat.color}`">
+                {{ stat.value ?? '…' }}
+              </div>
+              <div class="text-body-2 text-medium-emphasis mt-1">{{ stat.label }}</div>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+      <v-row class="mt-2">
+        <v-col cols="12" md="8">
+          <v-card rounded="xl" elevation="0" border class="pa-2">
+            <v-card-title>Quick Actions</v-card-title>
+            <v-card-actions class="pa-4 d-flex ga-3 flex-wrap">
+              <v-btn color="primary" prepend-icon="mdi-plus" :to="'/quizzes'">New Quiz</v-btn>
+              <v-btn variant="outlined" prepend-icon="mdi-format-list-bulleted" :to="'/quizzes'">My Quizzes</v-btn>
+              <v-btn variant="outlined" prepend-icon="mdi-tag-multiple" :to="'/categories'">Categories</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+
+    <!-- Customer: polaganje kvizova -->
+    <template v-else>
+      <v-row>
+        <v-col cols="12" md="6">
+          <v-card rounded="xl" elevation="0" border class="pa-2">
+            <v-card-title>Ready to test your knowledge?</v-card-title>
+            <v-card-subtitle>Browse available quizzes and track your progress.</v-card-subtitle>
+            <v-card-actions class="pa-4 d-flex ga-3">
+              <v-btn color="primary" prepend-icon="mdi-magnify" :to="'/browse'">Browse Quizzes</v-btn>
+              <v-btn variant="outlined" prepend-icon="mdi-chart-bar" :to="'/my-results'">My Results</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+  </div>

@@ -1,0 +1,9 @@
+/* Vuetify handles all styling */
+
+html,
+body,
+.v-application {
+  overflow: hidden !important;
+  height: 100% !important;
+}
+

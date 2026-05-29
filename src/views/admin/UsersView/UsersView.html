@@ -1,0 +1,222 @@
+  <div>
+    <!-- Header -->
+    <div class="d-flex align-center justify-space-between mb-6">
+      <div>
+        <div class="text-h5 font-weight-bold">User Management</div>
+        <div class="text-body-2 text-medium-emphasis mt-1">
+          Manage accounts and control access roles
+        </div>
+      </div>
+      <v-btn color="primary" prepend-icon="mdi-account-plus" size="large" @click="openCreate">
+        New User
+      </v-btn>
+    </div>
+
+    <!-- Role stat cards -->
+    <v-row class="mb-6">
+      <v-col v-for="stat in roleStats" :key="stat.role" cols="6" md="3">
+        <v-card
+          rounded="xl"
+          elevation="0"
+          border
+          :class="['stat-card', { 'stat-active': filterRole === stat.role }]"
+          @click="toggleFilter(stat.role)"
+        >
+          <v-card-text class="pa-4">
+            <div class="d-flex align-center justify-space-between">
+              <div>
+                <div class="text-h4 font-weight-black">{{ stat.count }}</div>
+                <div class="text-caption text-medium-emphasis font-weight-medium text-uppercase mt-1">
+                  {{ stat.label }}
+                </div>
+              </div>
+              <v-avatar :color="stat.color" variant="tonal" size="48" rounded="lg">
+                <v-icon :icon="stat.icon" size="24" />
+              </v-avatar>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" closable @click:close="error = ''" />
+
+    <!-- Table card -->
+    <v-card rounded="xl" elevation="0" border>
+      <!-- Toolbar -->
+      <div class="d-flex align-center justify-space-between pa-4 border-b">
+        <v-text-field
+          v-model="search"
+          placeholder="Search by name or email…"
+          prepend-inner-icon="mdi-magnify"
+          variant="outlined"
+          density="compact"
+          hide-details
+          clearable
+          style="max-width:320px;"
+        />
+
+        <div class="d-flex align-center ga-2">
+          <v-chip-group v-model="filterRole" column>
+            <v-chip
+              v-for="role in roles"
+              :key="role"
+              :value="role"
+              :color="roleColor(role)"
+              filter
+              variant="tonal"
+              size="small"
+            >{{ role }}</v-chip>
+          </v-chip-group>
+          <v-btn
+            v-if="filterRole || search"
+            variant="text"
+            size="small"
+            prepend-icon="mdi-close"
+            @click="search = ''; filterRole = null"
+          >Clear</v-btn>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div v-if="loading" class="d-flex justify-center pa-12">
+        <v-progress-circular indeterminate color="primary" />
+      </div>
+
+      <!-- Empty -->
+      <div v-else-if="!filteredUsers.length" class="text-center pa-12">
+        <v-icon icon="mdi-account-search" size="56" color="grey-lighten-1" class="mb-3" />
+        <div class="text-body-1 text-medium-emphasis">No users found</div>
+      </div>
+
+      <!-- Table -->
+      <v-table v-else hover>
+        <thead>
+          <tr>
+            <th class="text-left" style="width:40%;">User</th>
+            <th class="text-left">Role</th>
+            <th class="text-left">Joined</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="user in filteredUsers" :key="user.id">
+            <td class="py-3">
+              <div class="d-flex align-center ga-3">
+                <v-avatar :color="roleColor(user.role)" size="40">
+                  <span class="text-body-2 font-weight-bold text-white">{{ initials(user) }}</span>
+                </v-avatar>
+                <div>
+                  <div class="d-flex align-center ga-2">
+                    <span class="font-weight-semibold text-body-1">{{ user.full_name }}</span>
+                    <v-chip v-if="user.is_blocked" color="error" variant="tonal" size="x-small" prepend-icon="mdi-cancel">
+                      Blocked
+                    </v-chip>
+                  </div>
+                  <div class="text-caption text-medium-emphasis">{{ user.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <v-chip
+                :color="roleColor(user.role)"
+                variant="tonal"
+                size="small"
+                :prepend-icon="roleIcon(user.role)"
+                class="font-weight-medium"
+              >{{ user.role }}</v-chip>
+            </td>
+            <td class="text-medium-emphasis text-body-2">{{ formatDate(user.created_at) }}</td>
+            <td class="text-right">
+              <v-tooltip :text="user.is_blocked ? 'Unblock user' : 'Block user'" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    :icon="user.is_blocked ? 'mdi-account-check-outline' : 'mdi-account-cancel-outline'"
+                    variant="text"
+                    size="small"
+                    :color="user.is_blocked ? 'success' : 'warning'"
+                    class="mr-1"
+                    @click="openBlock(user)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-btn
+                icon="mdi-pencil-outline"
+                variant="text"
+                size="small"
+                color="primary"
+                class="mr-1"
+                @click="openEdit(user)"
+              />
+              <v-btn
+                icon="mdi-delete-outline"
+                variant="text"
+                size="small"
+                color="error"
+                @click="openDelete(user)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+
+      <!-- Footer -->
+      <div class="d-flex align-center pa-4 border-t text-caption text-medium-emphasis">
+        <span>{{ filteredUsers.length }} of {{ users.length }} users</span>
+      </div>
+    </v-card>
+
+    <!-- Dialogs -->
+    <UserFormDialog v-model="formDialog" :user="selected" @saved="onSaved" />
+
+    <ConfirmDialog
+      v-model="deleteDialog"
+      title="Delete User?"
+      icon="mdi-account-remove"
+      :loading="deleting"
+      confirm-label="Delete"
+      @confirm="doDelete"
+    >
+      <div class="d-flex align-center ga-3 mb-2">
+        <v-avatar :color="roleColor(selected?.role)" size="44">
+          <span class="font-weight-bold text-white">{{ initials(selected) }}</span>
+        </v-avatar>
+        <div>
+          <div class="font-weight-bold">{{ selected?.full_name }}</div>
+          <div class="text-caption text-medium-emphasis">{{ selected?.email }}</div>
+        </div>
+      </div>
+      <div class="text-body-2 text-medium-emphasis">
+        This action cannot be undone. The user will lose access immediately.
+      </div>
+    </ConfirmDialog>
+
+    <ConfirmDialog
+      v-model="blockDialog"
+      :title="selected?.is_blocked ? 'Unblock User?' : 'Block User?'"
+      :icon="selected?.is_blocked ? 'mdi-account-check' : 'mdi-account-cancel'"
+      :color="selected?.is_blocked ? 'success' : 'warning'"
+      :loading="blocking"
+      :confirm-label="selected?.is_blocked ? 'Unblock' : 'Block'"
+      @confirm="doBlock"
+    >
+      <div class="d-flex align-center ga-3 mb-2">
+        <v-avatar :color="roleColor(selected?.role)" size="44">
+          <span class="font-weight-bold text-white">{{ initials(selected) }}</span>
+        </v-avatar>
+        <div>
+          <div class="font-weight-bold">{{ selected?.full_name }}</div>
+          <div class="text-caption text-medium-emphasis">{{ selected?.email }}</div>
+        </div>
+      </div>
+      <div class="text-body-2 text-medium-emphasis">
+        <template v-if="selected?.is_blocked">
+          This user will be able to sign in and use their account again.
+        </template>
+        <template v-else>
+          This user will be signed out and prevented from logging in until unblocked.
+        </template>
+      </div>
+    </ConfirmDialog>
+  </div>

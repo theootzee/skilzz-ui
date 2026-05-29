@@ -1,0 +1,81 @@
+  <v-dialog
+    :model-value="modelValue"
+    max-width="520"
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
+    <v-card rounded="xl" elevation="0" border>
+      <v-card-title class="pa-6 pb-2 d-flex align-center ga-2">
+        <v-icon icon="mdi-account-plus" color="primary" />
+        Assign Quiz
+      </v-card-title>
+      <v-card-subtitle class="px-6 pb-4">{{ quiz?.title }}</v-card-subtitle>
+
+      <v-card-text class="px-6 pb-2">
+        <v-text-field
+          v-model="search"
+          placeholder="Search customers…"
+          prepend-inner-icon="mdi-magnify"
+          variant="outlined"
+          density="compact"
+          hide-details
+          class="mb-3"
+        />
+
+        <div v-if="loading" class="d-flex justify-center py-8">
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+
+        <v-list
+          v-else
+          lines="two"
+          class="rounded-lg border"
+          style="max-height:300px;overflow-y:auto;"
+        >
+          <v-list-item
+            v-for="customer in filteredCustomers"
+            :key="customer.id"
+            :title="customer.full_name || `${customer.first_name} ${customer.last_name}`"
+            :subtitle="customer.email"
+          >
+            <template #prepend>
+              <v-avatar color="primary" size="36" class="mr-3">
+                <span class="text-body-2 font-weight-bold text-white">{{ initials(customer) }}</span>
+              </v-avatar>
+            </template>
+            <template #append>
+              <v-checkbox
+                :model-value="selectedIds.includes(customer.id)"
+                hide-details
+                color="primary"
+                @update:model-value="toggle(customer.id)"
+              />
+            </template>
+          </v-list-item>
+
+          <v-list-item v-if="!filteredCustomers.length">
+            <v-list-item-title class="text-center text-medium-emphasis py-4">
+              No customers found.
+            </v-list-item-title>
+          </v-list-item>
+        </v-list>
+
+        <div v-if="selectedIds.length" class="mt-2 text-body-2 text-medium-emphasis">
+          {{ selectedIds.length }} customer{{ selectedIds.length !== 1 ? 's' : '' }} selected
+        </div>
+      </v-card-text>
+
+      <v-card-actions class="pa-6 pt-2 ga-2">
+        <v-spacer />
+        <v-btn variant="text" @click="$emit('update:modelValue', false)">Cancel</v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-check"
+          :loading="saving"
+          @click="handleSave"
+        >
+          Save
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

@@ -1,0 +1,62 @@
+  <div>
+    <PageHeader :title="auth.isCustomer ? 'My Assigned Quizzes' : 'My Quizzes'">
+      <v-btn v-if="auth.isTester" color="primary" prepend-icon="mdi-plus" @click="openCreate">
+        New Quiz
+      </v-btn>
+    </PageHeader>
+
+    <QuizFilters
+      v-if="auth.isTester"
+      v-model="activeCategory"
+      :categories="categoryStore.categories"
+      @update:model-value="filterByCategory"
+    />
+
+    <div v-if="isLoading" class="d-flex justify-center pa-12">
+      <v-progress-circular indeterminate color="primary" size="48" />
+    </div>
+
+    <v-alert
+      v-else-if="!displayedQuizzes.length"
+      type="info"
+      variant="tonal"
+      :text="auth.isCustomer ? 'No quizzes assigned to you yet.' : 'No quizzes found.'"
+      icon="mdi-information-outline"
+    />
+
+    <v-row v-else>
+      <v-col v-for="quiz in displayedQuizzes" :key="quiz.id" cols="12" sm="6" lg="4">
+        <QuizCard
+          :quiz="quiz"
+          :is-customer="auth.isCustomer"
+          @edit="openEdit"
+          @delete="openDelete"
+          @assign="openAssign"
+        />
+      </v-col>
+    </v-row>
+
+    <div v-if="!auth.isCustomer && quizStore.pagination?.last_page > 1" class="d-flex justify-center mt-6">
+      <v-pagination
+        :model-value="quizStore.pagination.current_page"
+        :length="quizStore.pagination.last_page"
+        @update:model-value="quizStore.fetchQuizzes($event, activeCategory)"
+      />
+    </div>
+
+    <!-- Create / Edit dialog -->
+    <QuizFormDialog v-model="formDialog" :quiz="selected" @saved="onSaved" />
+
+    <!-- Assign dialog -->
+    <AssignQuizDialog v-model="assignDialog" :quiz="selectedForAssign" />
+
+    <!-- Delete confirm -->
+    <ConfirmDialog
+      v-model="deleteDialog"
+      title="Delete Quiz?"
+      :message="`Delete '${selected?.title}'? All questions and attempts will also be removed.`"
+      confirm-label="Delete"
+      :loading="deleting"
+      @confirm="doDelete"
+    />
+  </div>

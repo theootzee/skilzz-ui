@@ -1,0 +1,94 @@
+  <v-dialog :model-value="modelValue" max-width="680" persistent scrollable @update:model-value="$emit('update:modelValue', $event)">
+    <v-card rounded="xl">
+      <v-card-title class="pa-6 pb-2 d-flex align-center justify-space-between">
+        <div class="d-flex align-center ga-2">
+          <v-icon :icon="quiz ? 'mdi-book-edit' : 'mdi-book-plus'" color="primary" />
+          {{ quiz ? 'Edit Quiz' : 'New Quiz' }}
+        </div>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="close" />
+      </v-card-title>
+
+      <v-divider />
+
+      <v-card-text class="pa-6">
+        <v-alert v-if="error" type="error" variant="tonal" class="mb-4" density="compact" :text="error" />
+
+        <v-form ref="formRef" @submit.prevent="handleSubmit">
+          <v-row dense>
+            <v-col cols="12" md="7">
+              <v-text-field
+                v-model="form.title"
+                label="Title *"
+                variant="outlined"
+                :rules="[required]"
+                autofocus
+              />
+            </v-col>
+            <v-col cols="12" md="5">
+              <v-select
+                v-model="form.category_id"
+                :items="categoryItems"
+                item-title="name"
+                item-value="id"
+                label="Category"
+                variant="outlined"
+                clearable
+              />
+            </v-col>
+            <v-col cols="12" md="4">
+              <v-text-field
+                v-model.number="form.pass_score"
+                label="Min. Points to Pass *"
+                type="number"
+                min="0"
+                variant="outlined"
+                :rules="[required, minZero]"
+                hint="Points required"
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="12" md="4">
+              <v-text-field
+                v-model.number="form.time_limit"
+                label="Time Limit (min)"
+                type="number"
+                min="1"
+                variant="outlined"
+                clearable
+                hint="Empty = no limit"
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="12" md="4" class="d-flex align-center">
+              <v-switch
+                v-model="form.is_active"
+                label="Active"
+                color="success"
+                inset
+                hide-details
+              />
+            </v-col>
+            <v-col cols="12">
+              <v-textarea
+                v-model="form.description"
+                label="Description"
+                variant="outlined"
+                rows="2"
+                auto-grow
+              />
+            </v-col>
+          </v-row>
+        </v-form>
+      </v-card-text>
+
+      <v-divider />
+
+      <v-card-actions class="pa-6 ga-2">
+        <v-spacer />
+        <v-btn variant="text" @click="close">Cancel</v-btn>
+        <v-btn color="primary" variant="flat" :loading="saving" prepend-icon="mdi-content-save" @click="handleSubmit">
+          {{ quiz ? 'Save Changes' : 'Create Quiz' }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

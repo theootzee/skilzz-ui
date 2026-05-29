@@ -1,0 +1,35 @@
+  <div class="auth-wrapper">
+    <div class="auth-card card">
+      <h1>⚡ Skilzz</h1>
+      <p class="subtitle">Create your account</p>
+
+      <div v-if="error" class="alert alert-error">{{ error }}</div>
+
+      <form @submit.prevent="handleRegister">
+        <div class="form-group">
+          <label>Name</label>
+          <input v-model="form.name" type="text" placeholder="John Doe" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input v-model="form.email" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input v-model="form.password" type="password" placeholder="min 8 characters" required />
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input v-model="form.password_confirmation" type="password" placeholder="repeat password" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+          {{ loading ? 'Creating account…' : 'Register' }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account?
+        <RouterLink to="/login">Sign in</RouterLink>
+      </p>
+    </div>
+  </div>

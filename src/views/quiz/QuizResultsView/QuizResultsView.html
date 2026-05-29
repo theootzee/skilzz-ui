@@ -1,0 +1,11 @@
+  <div>
+    <PageHeader :title="`Results: ${quiz?.title ?? '...'}`">
+      <v-btn variant="outlined" prepend-icon="mdi-arrow-left" :to="'/quizzes'">Back</v-btn>
+    </PageHeader>
+
+    <div v-if="loading" class="d-flex justify-center pa-12">
+      <v-progress-circular indeterminate color="primary" />
+    </div>
+
+    <ResultsTable v-else :attempts="results" :show-user="true" :show-quiz="false" />
+  </div>

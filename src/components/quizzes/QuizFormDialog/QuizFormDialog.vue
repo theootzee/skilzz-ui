@@ -17,10 +17,14 @@ const formRef = ref(null)
 const saving = ref(false)
 const error = ref('')
 
-const form = ref({ title: '', description: '', category_id: null, is_active: true, time_limit: null, pass_score: 1 })
+const blank = () => ({
+  title: '', description: '', category_id: null, is_active: true,
+  time_limit: null, questions_to_ask: null, seconds_per_question: null, pass_score: 1,
+})
+const form = ref(blank())
 
 const required = (v) => (v !== null && v !== undefined && v !== '') || 'Required'
-const minZero = (v) => v >= 0 || 'Must be ≥ 0'
+const minOne = (v) => v >= 1 || 'Must be ≥ 1'
 
 const categoryItems = computed(() => [
   { id: null, name: '— None —' },
@@ -38,9 +42,11 @@ watch(() => props.modelValue, (open) => {
           category_id: props.quiz.category?.id ?? null,
           is_active: props.quiz.is_active,
           time_limit: props.quiz.time_limit,
+          questions_to_ask: props.quiz.questions_to_ask,
+          seconds_per_question: props.quiz.seconds_per_question,
           pass_score: props.quiz.pass_score,
         }
-      : { title: '', description: '', category_id: null, is_active: true, time_limit: null, pass_score: 1 }
+      : blank()
   }
 })
 

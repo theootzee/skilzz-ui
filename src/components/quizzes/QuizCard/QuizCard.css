@@ -1,0 +1,13 @@
+/* A quiz the customer has already completed is visually dimmed/locked. */
+.quiz-card--taken {
+  opacity: 0.78;
+  background: rgba(var(--v-theme-on-surface), 0.03);
+}
+
+.quiz-card--taken:hover {
+  opacity: 1;
+}
+
+.quiz-card__title--taken {
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}

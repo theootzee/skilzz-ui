@@ -1,0 +1,12 @@
+.footer-link {
+  color: rgb(var(--v-theme-on-surface));
+  opacity: 0.7;
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: opacity 0.15s;
+}
+
+.footer-link:hover {
+  opacity: 1;
+  color: rgb(var(--v-theme-primary));
+}

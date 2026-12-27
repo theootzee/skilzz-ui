@@ -20,7 +20,7 @@ const roles = [
   { title: 'Customer',value: 'customer' },
 ]
 
-const form = ref({ first_name: '', last_name: '', email: '', role: 'customer' })
+const form = ref({ first_name: '', last_name: '', email: '', role: '' })
 
 const required = (v) => !!v || 'Required'
 const emailRule = (v) => /.+@.+\..+/.test(v) || 'Invalid email'

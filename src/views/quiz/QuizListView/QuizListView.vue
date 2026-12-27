@@ -13,6 +13,7 @@ import QuizCard                     from '@/components/quizzes/QuizCard/QuizCard
 import QuizFilters                  from '@/components/quizzes/QuizFilters/QuizFilters.vue'
 import QuizFormDialog               from '@/components/quizzes/QuizFormDialog/QuizFormDialog.vue'
 import AssignQuizDialog             from '@/components/quizzes/AssignQuizDialog/AssignQuizDialog.vue'
+import StartQuizDialog              from '@/components/quizzes/StartQuizDialog/StartQuizDialog.vue'
 
 const auth = useAuthStore()
 const quizStore = useQuizStore()
@@ -23,9 +24,12 @@ const router = useRouter()
 const activeCategory = ref(null)
 const selected = ref(null)
 const selectedForAssign = ref(null)
+const quizToStart = ref(null)
 const formDialog = ref(false)
 const deleteDialog = ref(false)
 const assignDialog = ref(false)
+const startDialog = ref(false)
+const starting = ref(false)
 const deleting = ref(false)
 
 const displayedQuizzes = computed(() =>
@@ -53,6 +57,12 @@ function openCreate()  { selected.value = null; formDialog.value = true }
 function openEdit(quiz)   { selected.value = quiz; formDialog.value = true }
 function openDelete(quiz) { selected.value = quiz; deleteDialog.value = true }
 function openAssign(quiz) { selectedForAssign.value = quiz; assignDialog.value = true }
+function openStart(quiz)  { quizToStart.value = quiz; startDialog.value = true }
+
+function confirmStart() {
+  starting.value = true
+  router.push(`/quizzes/${quizToStart.value.id}/take`)
+}
 
 async function onSaved({ form, quiz }) {
   if (quiz) {

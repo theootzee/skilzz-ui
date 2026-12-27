@@ -1,7 +1,10 @@
   <v-container class="fill-height">
     <v-row justify="center" align="center">
       <v-col cols="12" class="text-center">
-        <div class="text-h1 font-weight-black text-primary" style="font-size:8rem;">404</div>
+        <div class="d-flex justify-center mb-4">
+          <AppLogo :size="44" />
+        </div>
+        <div class="text-h1 font-weight-black text-primary" style="font-size:8rem;line-height:1;">404</div>
         <div class="text-h5 text-medium-emphasis mb-6">Page not found.</div>
         <v-btn color="primary" size="large" prepend-icon="mdi-home" :to="'/dashboard'">Go Home</v-btn>
       </v-col>

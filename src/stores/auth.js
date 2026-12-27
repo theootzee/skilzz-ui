@@ -7,6 +7,7 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null)
 
   const isAuthenticated = computed(() => !!token.value)
+  const isSuperAdmin = computed(() => user.value?.role === 'superadmin')
   const isAdmin = computed(() => user.value?.role === 'admin')
   const isTester = computed(() => user.value?.role === 'tester')
   const isCustomer = computed(() => user.value?.role === 'customer')
@@ -37,6 +38,12 @@ export const useAuthStore = defineStore('auth', () => {
     return data.user
   }
 
+  async function startDemo(payload) {
+    // No auto-login — the visitor gets a set-password invite by email.
+    const { data } = await api.post('/demo', payload)
+    return data
+  }
+
   async function logout() {
     await api.post('/logout').catch(() => {})
     clearAuth()
@@ -48,5 +55,5 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('user', JSON.stringify(user.value))
   }
 
-  return { user, token, isAuthenticated, isAdmin, isTester, isCustomer, login, register, logout, fetchProfile }
+  return { user, token, isAuthenticated, isSuperAdmin, isAdmin, isTester, isCustomer, login, register, startDemo, logout, fetchProfile }
 })

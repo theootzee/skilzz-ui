@@ -1,0 +1,39 @@
+  <div class="app-logo">
+    <svg
+      :width="size"
+      :height="size"
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      class="app-logo__mark"
+      role="img"
+      aria-label="Skilzz logo"
+    >
+      <defs>
+        <linearGradient :id="gradMark" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#6366f1" />
+          <stop offset="1" stop-color="#a855f7" />
+        </linearGradient>
+      </defs>
+
+      <!-- Rounded squircle badge -->
+      <rect x="2" y="2" width="44" height="44" rx="13" :fill="`url(#${gradMark})`" />
+
+      <!-- 'S' monogram -->
+      <text
+        x="24"
+        y="25"
+        text-anchor="middle"
+        dominant-baseline="central"
+        fill="#ffffff"
+        font-family="'Segoe UI', system-ui, -apple-system, sans-serif"
+        font-size="30"
+        font-weight="800"
+        letter-spacing="-0.5"
+      >S</text>
+    </svg>
+
+    <span v-if="showText" class="app-logo__text" :style="{ fontSize: textSize }">
+      Skilzz
+    </span>
+  </div>

@@ -1,10 +1,14 @@
   <div class="auth-bg">
+    <div class="theme-toggle-corner">
+      <ThemeToggle />
+    </div>
     <div class="auth-center">
       <v-card rounded="xl" elevation="8" class="auth-card pa-8">
         <div class="text-center mb-6">
-          <v-icon icon="mdi-lightning-bolt" color="primary" size="52" />
-          <div class="text-h4 font-weight-black text-primary mt-1">Skilzz</div>
-          <div class="text-body-2 text-medium-emphasis mt-1">Sign in to your account</div>
+          <div class="d-flex justify-center">
+            <AppLogo :size="44" />
+          </div>
+          <div class="text-body-2 text-medium-emphasis mt-3">Sign in to your account</div>
         </div>
 
         <v-alert

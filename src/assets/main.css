@@ -1,9 +1,7 @@
-/* Vuetify handles all styling */
+/* Vuetify handles most styling. Let the page scroll naturally — the
+   authenticated app and full-screen auth pages manage their own layout. */
 
 html,
-body,
-.v-application {
-  overflow: hidden !important;
-  height: 100% !important;
+body {
+  overflow-x: hidden;
 }
-

@@ -19,7 +19,7 @@ export const useAssignmentStore = defineStore('assignment', () => {
   }
 
   async function fetchCustomers() {
-    const { data } = await api.get('/users', { params: { role: 'customer' } })
+    const { data } = await api.get('/customers')
     customers.value = data.data ?? data
   }
 

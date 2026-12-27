@@ -1,11 +1,14 @@
 <template src="./SetPasswordView.html"></template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import api from '@/api/axios'
+import AppLogo from '@/components/shared/AppLogo/AppLogo.vue'
 
 const route = useRoute()
+const router = useRouter()
+let redirectTimer = null
 
 const email = ref('')
 const token = ref('')
@@ -22,6 +25,10 @@ onMounted(() => {
   if (!token.value || !email.value) state.value = 'invalid'
 })
 
+onUnmounted(() => {
+  if (redirectTimer) clearTimeout(redirectTimer)
+})
+
 async function handleSubmit() {
   if (form.value.password !== form.value.password_confirmation) {
     error.value = 'Passwords do not match.'
@@ -32,6 +39,8 @@ async function handleSubmit() {
   try {
     await api.post('/set-password', { token: token.value, email: email.value, ...form.value })
     state.value = 'success'
+    // Briefly show the success message, then send them to the login page.
+    redirectTimer = setTimeout(() => router.push('/login'), 2500)
   }
   catch (e) {
     const msg = e.response?.data?.message

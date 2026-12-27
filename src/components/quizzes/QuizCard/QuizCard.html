@@ -1,7 +1,24 @@
-  <v-card rounded="xl" elevation="0" border height="100%" class="d-flex flex-column">
+  <v-card
+    rounded="xl"
+    elevation="0"
+    border
+    height="100%"
+    class="d-flex flex-column"
+    :class="{ 'quiz-card--taken': isCustomer && quiz.attempt }"
+  >
     <v-card-title class="pt-4 pb-0 d-flex align-start justify-space-between">
-      <span style="font-size:1rem;line-height:1.4;flex:1;">{{ quiz.title }}</span>
+      <span
+        style="font-size:1rem;line-height:1.4;flex:1;"
+        :class="{ 'quiz-card__title--taken': isCustomer && quiz.attempt }"
+      >{{ quiz.title }}</span>
       <div class="d-flex ga-1 ml-2 flex-shrink-0">
+        <v-chip
+          v-if="isCustomer && quiz.attempt"
+          :color="quiz.attempt.passed ? 'success' : 'error'"
+          size="x-small"
+          variant="flat"
+          :prepend-icon="quiz.attempt.passed ? 'mdi-check' : 'mdi-close'"
+        >Done</v-chip>
         <v-chip v-if="quiz.category" color="primary" size="x-small" variant="tonal">
           {{ quiz.category.name }}
         </v-chip>
@@ -21,7 +38,7 @@
         {{ quiz.time_limit }} min
       </v-chip>
       <v-chip size="small" variant="tonal" color="success" prepend-icon="mdi-trophy-outline">
-        Pass: {{ quiz.pass_score }} pts
+        Pass: {{ quiz.pass_score }} correct
       </v-chip>
       <v-chip v-if="!isCustomer && quiz.attempts_count !== undefined" size="small" variant="tonal" prepend-icon="mdi-account-check">
         {{ quiz.attempts_count }} attempts
@@ -30,17 +47,43 @@
 
     <v-card-actions class="mt-auto pa-3">
       <!-- Customer -->
-      <v-btn
-        v-if="isCustomer && quiz.is_active"
-        color="primary"
-        variant="flat"
-        block
-        prepend-icon="mdi-play"
-        :to="`/quizzes/${quiz.id}/take`"
-      >Take Quiz</v-btn>
+      <template v-if="isCustomer">
+        <!-- Already taken: show score, no retake -->
+        <div v-if="quiz.attempt" class="w-100 d-flex align-center justify-space-between px-1">
+          <div class="d-flex align-center ga-2">
+            <v-icon
+              :icon="quiz.attempt.passed ? 'mdi-trophy' : 'mdi-emoticon-sad-outline'"
+              :color="quiz.attempt.passed ? 'success' : 'error'"
+            />
+            <div>
+              <div class="text-body-1 font-weight-bold">
+                {{ quiz.attempt.score }} / {{ quiz.attempt.max_score }} correct
+              </div>
+              <div class="text-caption text-medium-emphasis">
+                {{ quiz.attempt.percentage }}% · {{ quiz.attempt.passed ? 'Passed' : 'Failed' }}
+              </div>
+            </div>
+          </div>
+          <v-chip
+            :color="quiz.attempt.passed ? 'success' : 'error'"
+            variant="tonal"
+            size="small"
+          >{{ quiz.attempt.passed ? 'PASSED' : 'FAILED' }}</v-chip>
+        </div>
 
-      <!-- Tester / Admin -->
-      <template v-else-if="!isCustomer">
+        <!-- Not taken yet: start -->
+        <v-btn
+          v-else-if="quiz.is_active"
+          color="primary"
+          variant="flat"
+          block
+          prepend-icon="mdi-play"
+          @click="$emit('start', quiz)"
+        >Start Quiz</v-btn>
+      </template>
+
+      <!-- Tester -->
+      <template v-else>
         <v-btn variant="tonal" size="small" prepend-icon="mdi-pencil" @click="$emit('edit', quiz)">Edit</v-btn>
         <v-btn variant="tonal" size="small" prepend-icon="mdi-chart-bar" :to="`/quizzes/${quiz.id}/results`">Results</v-btn>
         <v-btn variant="tonal" size="small" color="secondary" prepend-icon="mdi-account-plus" @click="$emit('assign', quiz)">Assign</v-btn>

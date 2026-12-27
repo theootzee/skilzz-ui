@@ -1,0 +1,74 @@
+  <v-dialog
+    :model-value="modelValue"
+    max-width="460"
+    persistent
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
+    <v-card v-if="quiz" rounded="xl">
+      <v-card-title class="pa-6 pb-2 d-flex align-center ga-3">
+        <v-icon icon="mdi-rocket-launch-outline" color="primary" size="28" />
+        Start Quiz?
+      </v-card-title>
+
+      <v-card-text class="pa-6 pt-2">
+        <div class="text-h6 font-weight-bold mb-1">{{ quiz.title }}</div>
+        <div class="text-body-2 text-medium-emphasis mb-4">
+          {{ quiz.description || 'No description.' }}
+        </div>
+
+        <div class="d-flex flex-wrap ga-2 mb-4">
+          <v-chip size="small" variant="tonal" prepend-icon="mdi-help-circle-outline">
+            {{ quiz.questions_count ?? '?' }} questions
+          </v-chip>
+          <v-chip
+            size="small"
+            variant="tonal"
+            :color="quiz.time_limit ? 'primary' : undefined"
+            :prepend-icon="quiz.time_limit ? 'mdi-timer-outline' : 'mdi-timer-off-outline'"
+          >
+            {{ quiz.time_limit ? `${quiz.time_limit} min limit` : 'No time limit' }}
+          </v-chip>
+          <v-chip size="small" variant="tonal" color="success" prepend-icon="mdi-trophy-outline">
+            Pass: {{ quiz.pass_score }} correct
+          </v-chip>
+        </div>
+
+        <v-alert
+          v-if="quiz.time_limit"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          icon="mdi-clock-alert-outline"
+          class="mb-2"
+        >
+          The timer starts immediately and the quiz auto-submits when it reaches zero.
+        </v-alert>
+        <v-alert
+          type="info"
+          variant="tonal"
+          density="compact"
+          icon="mdi-information-outline"
+        >
+          You can only take this quiz once. Make sure you're ready before you begin.
+        </v-alert>
+      </v-card-text>
+
+      <v-divider />
+
+      <v-card-actions class="pa-6 ga-2">
+        <v-spacer />
+        <v-btn variant="text" :disabled="loading" @click="$emit('update:modelValue', false)">
+          Cancel
+        </v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-play"
+          :loading="loading"
+          @click="$emit('confirm', quiz)"
+        >
+          Begin Quiz
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>

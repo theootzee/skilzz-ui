@@ -11,10 +11,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Endpoints where a 401 is an expected "wrong credentials" response, not an
+// expired session — let the page show its own error instead of redirecting.
+const AUTH_ENDPOINTS = ['/login', '/set-password', '/demo', '/contact']
+
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    const url = err.config?.url ?? ''
+    const isAuthCall = AUTH_ENDPOINTS.some((p) => url.includes(p))
+
+    // Only force a logout/redirect when an authenticated session has expired,
+    // i.e. a 401 on a normal request that carried a token.
+    if (err.response?.status === 401 && !isAuthCall && localStorage.getItem('token')) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }

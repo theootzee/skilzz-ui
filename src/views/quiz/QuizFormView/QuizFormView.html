@@ -12,10 +12,16 @@
         {{ quiz.category?.name ?? 'No category' }}
       </v-chip>
       <v-chip prepend-icon="mdi-trophy" color="success" variant="tonal" size="small">
-        Pass: {{ quiz.pass_score }} pts
+        Pass: {{ quiz.pass_score }} correct
       </v-chip>
       <v-chip v-if="quiz.time_limit" prepend-icon="mdi-timer" variant="tonal" size="small">
         {{ quiz.time_limit }} min
+      </v-chip>
+      <v-chip v-if="quiz.questions_to_ask" prepend-icon="mdi-shuffle-variant" variant="tonal" size="small">
+        {{ quiz.questions_to_ask }} random Qs
+      </v-chip>
+      <v-chip v-if="quiz.seconds_per_question" prepend-icon="mdi-timer-sand" variant="tonal" size="small">
+        {{ quiz.seconds_per_question }}s / question
       </v-chip>
       <v-chip
         :color="quiz.is_active ? 'success' : 'error'"

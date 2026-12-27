@@ -1,0 +1,10 @@
+  <v-tooltip :text="isDark ? 'Switch to light mode' : 'Switch to dark mode'" location="bottom">
+    <template #activator="{ props }">
+      <v-btn
+        v-bind="props"
+        variant="text"
+        :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+        @click="toggleTheme"
+      />
+    </template>
+  </v-tooltip>

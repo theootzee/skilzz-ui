@@ -1,0 +1,41 @@
+  <div class="sa-bg">
+    <div class="theme-toggle-corner">
+      <ThemeToggle />
+    </div>
+    <div class="sa-center">
+      <v-card rounded="xl" elevation="8" class="sa-card pa-8">
+        <div class="text-center mb-6">
+          <v-icon icon="mdi-shield-crown-outline" color="primary" size="52" />
+          <div class="text-h5 font-weight-black mt-2">Platform Admin</div>
+          <div class="text-body-2 text-medium-emphasis mt-1">Sign in to manage companies</div>
+        </div>
+
+        <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" />
+
+        <v-form @submit.prevent="handleLogin">
+          <v-text-field
+            v-model="form.email"
+            label="Email"
+            type="email"
+            prepend-inner-icon="mdi-email-outline"
+            variant="outlined"
+            class="mb-2"
+            required
+            autofocus
+          />
+          <v-text-field
+            v-model="form.password"
+            label="Password"
+            :type="showPass ? 'text' : 'password'"
+            prepend-inner-icon="mdi-lock-outline"
+            :append-inner-icon="showPass ? 'mdi-eye-off' : 'mdi-eye'"
+            variant="outlined"
+            class="mb-4"
+            required
+            @click:append-inner="showPass = !showPass"
+          />
+          <v-btn type="submit" color="primary" size="large" block :loading="loading">Sign In</v-btn>
+        </v-form>
+      </v-card>
+    </div>
+  </div>

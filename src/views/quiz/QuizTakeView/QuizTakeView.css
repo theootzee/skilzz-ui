@@ -1,3 +1,54 @@
-.answer-card { transition: all .15s; }
-.answer-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+/* Constrain the test to a comfortable reading width and centre it; full-bleed
+   on phones where every pixel counts. */
+.take-shell {
+  max-width: 860px;
+}
+
+/* Answer options: clear hover lift on desktop, generous tap target on touch. */
+.answer-card {
+  transition: transform .15s, box-shadow .15s;
+  min-height: 56px;
+}
+.answer-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, .08); }
+.answer-card:active { transform: translateY(0); box-shadow: none; }
 .cursor-pointer { cursor: pointer; }
+
+/* Keep the title + live timer visible while the candidate scrolls questions. */
+.take-header {
+  position: sticky;
+  top: 12px;
+  z-index: 4;
+}
+.take-header__title { min-width: 0; } /* allow the title to truncate inside flex */
+.take-header__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Prevent selecting/copying question and answer text during a proctored test. */
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* On phones, pin the Prev/Next bar to the bottom so it sits under the thumb. */
+@media (max-width: 599px) {
+  .take-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding: 12px 0 4px;
+    margin-top: 4px;
+    background: linear-gradient(
+      to top,
+      rgb(var(--v-theme-background)) 65%,
+      rgba(var(--v-theme-background), 0)
+    );
+  }
+  .take-nav .v-btn { flex: 1 1 0; }
+}

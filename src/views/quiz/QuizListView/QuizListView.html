@@ -32,6 +32,7 @@
           @edit="openEdit"
           @delete="openDelete"
           @assign="openAssign"
+          @start="openStart"
         />
       </v-col>
     </v-row>
@@ -49,6 +50,14 @@
 
     <!-- Assign dialog -->
     <AssignQuizDialog v-model="assignDialog" :quiz="selectedForAssign" />
+
+    <!-- Start quiz confirm (customer) -->
+    <StartQuizDialog
+      v-model="startDialog"
+      :quiz="quizToStart"
+      :loading="starting"
+      @confirm="confirmStart"
+    />
 
     <!-- Delete confirm -->
     <ConfirmDialog

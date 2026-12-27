@@ -1,0 +1,83 @@
+  <div>
+    <!-- Header -->
+    <section class="bg-background">
+      <v-container class="py-16 text-center">
+        <v-chip color="primary" variant="tonal" size="small" class="mb-4">Pricing</v-chip>
+        <h1 class="text-h3 font-weight-black mb-3">Simple, transparent pricing</h1>
+        <p class="text-h6 font-weight-regular text-medium-emphasis mx-auto" style="max-width:560px;">
+          Start free, upgrade when your hiring grows. No hidden fees.
+        </p>
+      </v-container>
+    </section>
+
+    <!-- Plans -->
+    <v-container class="py-12">
+      <v-row justify="center" align="stretch">
+        <v-col v-for="plan in plans" :key="plan.name" cols="12" md="4">
+          <v-card
+            rounded="xl"
+            height="100%"
+            class="pa-8 d-flex flex-column"
+            :elevation="plan.featured ? 12 : 0"
+            :border="!plan.featured"
+            :color="plan.featured ? 'primary' : undefined"
+            :variant="plan.featured ? 'flat' : undefined"
+          >
+            <v-chip
+              v-if="plan.featured"
+              color="white"
+              size="small"
+              variant="flat"
+              class="mb-3 align-self-start"
+            >Most popular</v-chip>
+
+            <div class="text-overline" :class="plan.featured ? 'text-white' : 'text-medium-emphasis'">
+              {{ plan.name }}
+            </div>
+            <div class="d-flex align-end ga-1 mb-1">
+              <span class="text-h3 font-weight-black" :class="plan.featured ? 'text-white' : ''">{{ plan.price }}</span>
+              <span class="text-body-1 mb-2" :class="plan.featured ? 'text-white' : 'text-medium-emphasis'">{{ plan.period }}</span>
+            </div>
+            <div class="text-body-2 mb-6" :class="plan.featured ? 'text-white' : 'text-medium-emphasis'" style="opacity:.9;">
+              {{ plan.tagline }}
+            </div>
+
+            <div class="mb-6">
+              <div v-for="f in plan.features" :key="f" class="d-flex align-center ga-3 mb-2">
+                <v-icon icon="mdi-check-circle" size="20" :color="plan.featured ? 'white' : 'success'" />
+                <span class="text-body-2" :class="plan.featured ? 'text-white' : ''">{{ f }}</span>
+              </div>
+            </div>
+
+            <v-btn
+              class="mt-auto"
+              size="large"
+              block
+              :color="plan.featured ? 'white' : 'primary'"
+              :variant="plan.featured ? 'flat' : 'flat'"
+              :to="plan.to"
+            >{{ plan.cta }}</v-btn>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <p class="text-center text-body-2 text-medium-emphasis mt-6">
+        Prices shown are illustrative. <RouterLink to="/demo" class="text-primary">Try the live demo</RouterLink> to explore everything first-hand.
+      </p>
+    </v-container>
+
+    <!-- FAQ -->
+    <section class="bg-background">
+      <v-container class="py-16" style="max-width:760px;">
+        <h2 class="text-h4 font-weight-black text-center mb-8">Frequently asked questions</h2>
+        <v-expansion-panels variant="accordion">
+          <v-expansion-panel
+            v-for="faq in faqs"
+            :key="faq.q"
+            :title="faq.q"
+            :text="faq.a"
+          />
+        </v-expansion-panels>
+      </v-container>
+    </section>
+  </div>

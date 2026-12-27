@@ -1,0 +1,59 @@
+  <div>
+    <!-- Header -->
+    <section class="bg-background">
+      <v-container class="py-16 text-center">
+        <v-chip color="primary" variant="tonal" size="small" class="mb-4">About</v-chip>
+        <h1 class="text-h3 font-weight-black mb-3">Better hiring through better assessment</h1>
+        <p class="text-h6 font-weight-regular text-medium-emphasis mx-auto" style="max-width:640px;">
+          Skilzz exists to take the guesswork out of hiring. We help companies measure what
+          candidates can actually do — objectively, fairly and at scale.
+        </p>
+      </v-container>
+    </section>
+
+    <!-- Mission -->
+    <v-container class="py-16" style="max-width:760px;">
+      <h2 class="text-h5 font-weight-bold mb-4">Our mission</h2>
+      <p class="text-body-1 text-medium-emphasis mb-4">
+        Traditional hiring leans heavily on résumés and interviews — both easy to game and full
+        of bias. We believe the best signal of whether someone can do the job is having them
+        demonstrate the skill itself.
+      </p>
+      <p class="text-body-1 text-medium-emphasis">
+        Skilzz gives hiring teams a straightforward way to build skills assessments, assign them
+        to candidates, and grade the results automatically. The outcome is a faster, fairer and
+        more consistent way to decide who moves forward.
+      </p>
+    </v-container>
+
+    <!-- Values -->
+    <section class="bg-background">
+      <v-container class="py-16">
+        <h2 class="text-h4 font-weight-black text-center mb-10">What we stand for</h2>
+        <v-row>
+          <v-col v-for="v in values" :key="v.title" cols="12" sm="6" md="3">
+            <v-card rounded="xl" elevation="0" border height="100%" class="pa-6 text-center">
+              <v-avatar color="primary" variant="tonal" size="56" class="mb-4">
+                <v-icon :icon="v.icon" size="28" />
+              </v-avatar>
+              <div class="text-subtitle-1 font-weight-bold mb-2">{{ v.title }}</div>
+              <div class="text-body-2 text-medium-emphasis">{{ v.text }}</div>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-container>
+    </section>
+
+    <!-- CTA -->
+    <v-container class="py-16 text-center">
+      <h2 class="text-h5 font-weight-bold mb-4">Curious to learn more?</h2>
+      <div class="d-flex flex-wrap ga-3 justify-center">
+        <v-btn color="primary" size="large" variant="flat" :to="'/demo'" prepend-icon="mdi-rocket-launch-outline">
+          Try Live Demo
+        </v-btn>
+        <v-btn size="large" variant="outlined" :to="'/features'" append-icon="mdi-arrow-right">
+          Explore features
+        </v-btn>
+      </div>
+    </v-container>
+  </div>

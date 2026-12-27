@@ -1,0 +1,19 @@
+  <v-progress-circular
+    :model-value="fraction"
+    :rotate="-90"
+    :size="size"
+    :width="width"
+    :color="color"
+    class="countdown"
+    :class="{ 'countdown--pulse': danger }"
+  >
+    <div class="text-center">
+      <v-icon
+        :icon="danger ? 'mdi-alarm-light' : 'mdi-timer-outline'"
+        :color="color"
+        size="16"
+        class="countdown__icon"
+      />
+      <div class="countdown__time" :class="`text-${color}`">{{ label }}</div>
+    </div>
+  </v-progress-circular>

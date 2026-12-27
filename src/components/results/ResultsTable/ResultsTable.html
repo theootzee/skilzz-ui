@@ -8,6 +8,7 @@
           <th>%</th>
           <th>Result</th>
           <th>Completed</th>
+          <th class="text-right">Review</th>
         </tr>
       </thead>
       <tbody>
@@ -20,7 +21,7 @@
             <div class="text-caption text-medium-emphasis">{{ attempt.user?.email }}</div>
           </td>
           <td v-if="showQuiz" class="text-medium-emphasis">{{ attempt.quiz?.title }}</td>
-          <td class="font-weight-medium">{{ attempt.score }} / {{ attempt.max_score }}</td>
+          <td class="font-weight-medium">{{ formatPoints(attempt.score) }} / {{ formatPoints(attempt.max_score) }}</td>
           <td>
             <div class="d-flex align-center ga-2">
               <v-progress-linear
@@ -42,7 +43,18 @@
             >{{ attempt.passed ? 'Passed' : 'Failed' }}</v-chip>
           </td>
           <td class="text-caption text-medium-emphasis">{{ formatDate(attempt.completed_at) }}</td>
+          <td class="text-right">
+            <v-btn
+              variant="tonal"
+              size="small"
+              color="primary"
+              prepend-icon="mdi-eye-outline"
+              @click="openReview(attempt)"
+            >View</v-btn>
+          </td>
         </tr>
       </tbody>
     </v-table>
+
+    <AttemptReviewDialog v-model="reviewDialog" :attempt-id="reviewId" />
   </v-card>

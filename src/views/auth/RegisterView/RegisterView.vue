@@ -4,6 +4,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppLogo from '@/components/shared/AppLogo/AppLogo.vue'
 
 const auth = useAuthStore()
 const router = useRouter()

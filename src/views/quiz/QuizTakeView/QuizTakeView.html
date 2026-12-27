@@ -1,12 +1,38 @@
-  <div>
+  <div class="take-shell mx-auto">
     <div v-if="state === 'loading'" class="d-flex justify-center align-center" style="min-height:400px;">
       <v-progress-circular indeterminate color="primary" size="64" />
     </div>
 
+    <!-- Error (e.g. already completed / not assigned / time expired) -->
+    <v-row v-else-if="state === 'error'" justify="center">
+      <v-col cols="12" sm="8" md="5">
+        <v-alert type="warning" variant="tonal" class="mb-4" :text="error" icon="mdi-alert-circle-outline" />
+        <div class="d-flex justify-center">
+          <v-btn color="primary" prepend-icon="mdi-arrow-left" :to="'/browse'">Back to Quizzes</v-btn>
+        </div>
+      </v-col>
+    </v-row>
+
+    <!-- Terminated (left the test screen) -->
+    <v-row v-else-if="state === 'terminated'" justify="center">
+      <v-col cols="12" sm="8" md="6">
+        <v-card rounded="xl" elevation="0" border class="text-center pa-6 pa-sm-8">
+          <v-icon icon="mdi-cancel" color="error" size="64" class="mb-4" />
+          <div class="text-h5 font-weight-bold mb-2">Test ended</div>
+          <v-alert type="error" variant="tonal" class="mb-4 text-left" :text="error" icon="mdi-shield-alert-outline" />
+          <div class="text-body-2 text-medium-emphasis mb-6">
+            For fairness, this assessment was submitted automatically and cannot be retaken.
+            If you believe this was a mistake, please contact the person who invited you.
+          </div>
+          <v-btn color="primary" prepend-icon="mdi-arrow-left" :to="'/browse'">Back to Quizzes</v-btn>
+        </v-card>
+      </v-col>
+    </v-row>
+
     <!-- Result -->
     <v-row v-else-if="state === 'result'" justify="center">
       <v-col cols="12" sm="8" md="5">
-        <v-card rounded="xl" elevation="0" border class="text-center pa-8">
+        <v-card rounded="xl" elevation="0" border class="text-center pa-6 pa-sm-8">
           <div style="font-size:4rem;" class="mb-2">{{ result.passed ? '🎉' : '😞' }}</div>
           <div class="text-h5 font-weight-bold mb-2">
             {{ result.passed ? 'Congratulations!' : 'Better luck next time!' }}
@@ -14,7 +40,7 @@
           <div class="text-h4 font-weight-black text-primary">
             {{ result.score }} / {{ result.max_score }}
           </div>
-          <div class="text-body-1 text-medium-emphasis">points</div>
+          <div class="text-body-1 text-medium-emphasis">correct answers</div>
 
           <v-progress-linear
             :model-value="result.percentage"
@@ -33,7 +59,7 @@
             :prepend-icon="result.passed ? 'mdi-check-circle' : 'mdi-close-circle'"
           >{{ result.passed ? 'PASSED' : 'FAILED' }}</v-chip>
 
-          <div class="d-flex ga-3 justify-center">
+          <div class="d-flex ga-3 justify-center flex-wrap">
             <v-btn variant="outlined" :to="'/quizzes'">All Quizzes</v-btn>
             <v-btn color="primary" :to="'/my-results'">My Results</v-btn>
           </div>
@@ -43,27 +69,47 @@
 
     <!-- Quiz -->
     <template v-else-if="state === 'quiz'">
-      <!-- Header -->
-      <v-card rounded="xl" elevation="0" border class="mb-4 pa-4">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <div>
-            <div class="text-h6 font-weight-bold">{{ quiz.title }}</div>
-            <div class="text-body-2 text-medium-emphasis">{{ quiz.description }}</div>
+      <!-- Proctoring notice -->
+      <v-alert
+        v-if="proctored"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        icon="mdi-shield-lock-outline"
+        class="mb-4 no-select"
+        text="Proctored test: stay on this screen. Leaving the tab, window, or full-screen mode — or copy/paste — will end your test."
+      />
+
+      <!-- Header (sticky so the timer stays in view while scrolling) -->
+      <v-card rounded="xl" elevation="0" border class="mb-4 pa-4 take-header no-select">
+        <div class="d-flex align-center justify-space-between ga-3 flex-nowrap">
+          <div class="take-header__title">
+            <div class="text-subtitle-1 text-sm-h6 font-weight-bold text-truncate">{{ quiz.title }}</div>
+            <div v-if="quiz.description" class="text-caption text-medium-emphasis take-header__desc">{{ quiz.description }}</div>
           </div>
-          <v-chip
-            v-if="timeLeft !== null"
-            :color="timeLeft < 60 ? 'error' : 'primary'"
-            variant="flat"
-            size="large"
-            prepend-icon="mdi-timer"
-            class="text-h6 font-weight-bold"
-          >{{ formatTime(timeLeft) }}</v-chip>
+          <div class="d-flex align-center ga-2 flex-shrink-0">
+            <v-chip
+              v-if="questionTimeLeft !== null"
+              :color="questionTimeLeft <= 5 ? 'error' : 'warning'"
+              variant="flat"
+              size="small"
+              prepend-icon="mdi-timer-sand"
+            >{{ questionTimeLeft }}s</v-chip>
+            <CountdownTimer
+              v-if="totalSeconds !== null"
+              :duration="totalSeconds"
+              :size="timerSize"
+              :width="timerWidth"
+              @expired="onTimeExpired"
+            />
+          </div>
         </div>
         <v-progress-linear
           :model-value="progress"
           color="primary"
           height="6"
           rounded="pill"
+          class="mt-3"
         />
         <div class="text-caption text-medium-emphasis mt-1">
           Question {{ currentIndex + 1 }} of {{ quiz.questions.length }}
@@ -71,8 +117,8 @@
       </v-card>
 
       <!-- Question card -->
-      <v-card rounded="xl" elevation="0" border class="mb-4">
-        <v-card-text class="pa-6">
+      <v-card rounded="xl" elevation="0" border class="mb-4 no-select">
+        <v-card-text class="pa-4 pa-sm-6">
           <v-chip
             :color="currentQuestion.type === 'multiple' ? 'blue' : 'green'"
             variant="tonal"
@@ -80,12 +126,12 @@
             class="mb-4"
           >{{ currentQuestion.type === 'multiple' ? 'Multiple choice' : 'Single choice' }}</v-chip>
 
-          <div class="text-h6 font-weight-bold mb-1">{{ currentQuestion.question_text }}</div>
+          <div class="text-subtitle-1 text-sm-h6 font-weight-bold mb-1">{{ currentQuestion.question_text }}</div>
           <div class="text-caption text-medium-emphasis mb-4">
             {{ currentQuestion.points }} point{{ currentQuestion.points !== 1 ? 's' : '' }}
           </div>
 
-          <v-row>
+          <v-row dense>
             <v-col
               v-for="answer in currentQuestion.answers"
               :key="answer.id"
@@ -112,16 +158,18 @@
         </v-card-text>
       </v-card>
 
-      <!-- Navigation -->
-      <div class="d-flex align-center justify-space-between">
+      <!-- Navigation (sticky to the bottom on phones for easy thumb reach) -->
+      <div class="d-flex align-center justify-space-between ga-2 take-nav">
+        <!-- Going back is disabled when each question is individually timed. -->
         <v-btn
           variant="outlined"
           prepend-icon="mdi-arrow-left"
-          :disabled="currentIndex === 0"
-          @click="currentIndex--"
+          :disabled="currentIndex === 0 || perQuestionSeconds !== null"
+          @click="goPrev"
         >Prev</v-btn>
 
-        <div class="d-flex ga-1">
+        <!-- Question jump-pad: hidden on phones to keep the bar compact. -->
+        <div v-if="perQuestionSeconds === null" class="d-none d-sm-flex ga-1 flex-wrap justify-center">
           <v-btn
             v-for="(_, i) in quiz.questions"
             :key="i"
@@ -138,7 +186,7 @@
           v-if="currentIndex < quiz.questions.length - 1"
           color="primary"
           append-icon="mdi-arrow-right"
-          @click="currentIndex++"
+          @click="goNext"
         >Next</v-btn>
         <v-btn
           v-else

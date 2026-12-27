@@ -1,0 +1,120 @@
+  <div>
+    <PageHeader title="Companies" />
+
+    <div v-if="store.loading" class="d-flex justify-center pa-12">
+      <v-progress-circular indeterminate color="primary" />
+    </div>
+
+    <v-alert
+      v-else-if="!store.companies.length"
+      type="info"
+      variant="tonal"
+      text="No companies yet."
+      icon="mdi-information-outline"
+    />
+
+    <v-row v-else>
+      <v-col v-for="c in store.companies" :key="c.id" cols="12" md="6" lg="4">
+        <v-card rounded="xl" elevation="0" border height="100%" class="d-flex flex-column">
+          <v-card-title class="d-flex align-center justify-space-between pt-4">
+            <span class="text-truncate" style="font-size:1.05rem;">{{ c.name }}</span>
+            <v-chip
+              :color="statusMeta[c.status].color"
+              size="small"
+              variant="flat"
+              :prepend-icon="statusMeta[c.status].icon"
+            >{{ statusMeta[c.status].label }}</v-chip>
+          </v-card-title>
+
+          <v-card-subtitle class="pb-0">
+            <div v-if="c.admin">
+              <v-icon icon="mdi-account-tie" size="14" /> {{ c.admin.full_name }}
+            </div>
+            <div class="text-caption">{{ c.admin?.email ?? 'No admin' }}</div>
+            <v-chip
+              v-if="c.admin && !c.admin.activated"
+              color="warning"
+              size="x-small"
+              variant="tonal"
+              class="mt-1"
+              prepend-icon="mdi-email-alert-outline"
+            >Admin hasn't activated yet</v-chip>
+          </v-card-subtitle>
+
+          <v-card-text class="d-flex flex-wrap ga-2 pt-3">
+            <v-chip size="small" variant="tonal" prepend-icon="mdi-account-multiple">
+              {{ c.users_count }} users
+            </v-chip>
+            <v-chip size="small" variant="tonal" prepend-icon="mdi-account-tie-outline">
+              {{ c.testers_count }} testers
+            </v-chip>
+            <v-chip size="small" variant="tonal" prepend-icon="mdi-account-school-outline">
+              {{ c.candidates_count }} candidates
+            </v-chip>
+            <v-chip size="small" variant="tonal" prepend-icon="mdi-clipboard-list-outline">
+              {{ c.quizzes_count }} quizzes
+            </v-chip>
+          </v-card-text>
+
+          <v-card-text class="pt-0 text-caption text-medium-emphasis">
+            <div v-if="c.status === 'trial' && c.trial_ends_at">
+              Trial ends {{ formatDate(c.trial_ends_at) }}
+            </div>
+            <div>Joined {{ formatDate(c.created_at) }}</div>
+          </v-card-text>
+
+          <v-card-actions class="mt-auto pa-3 ga-2 flex-wrap">
+            <!-- Resend activation link (admin hasn't set a password yet) -->
+            <v-btn
+              v-if="c.admin && !c.admin.activated && c.status !== 'deactivated'"
+              color="primary"
+              variant="tonal"
+              size="small"
+              prepend-icon="mdi-email-sync-outline"
+              :loading="busyId === c.id"
+              @click="resend(c.id)"
+            >Resend link</v-btn>
+
+            <!-- Activate (trial -> full) -->
+            <v-btn
+              v-if="c.status === 'trial'"
+              color="success"
+              variant="flat"
+              size="small"
+              prepend-icon="mdi-rocket-launch"
+              :loading="busyId === c.id"
+              @click="run(c.id, 'activate')"
+            >Activate full</v-btn>
+
+            <!-- Reactivate (deactivated -> active) -->
+            <v-btn
+              v-else-if="c.status === 'deactivated'"
+              color="success"
+              variant="flat"
+              size="small"
+              prepend-icon="mdi-restore"
+              :loading="busyId === c.id"
+              @click="run(c.id, 'reactivate')"
+            >Reactivate</v-btn>
+
+            <v-spacer />
+
+            <!-- Deactivate (active/trial -> suspended) -->
+            <v-btn
+              v-if="c.status !== 'deactivated'"
+              color="error"
+              variant="tonal"
+              size="small"
+              prepend-icon="mdi-cancel"
+              :loading="busyId === c.id"
+              @click="run(c.id, 'deactivate')"
+            >Deactivate</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-snackbar v-model="snackbar" :timeout="4000" color="primary">
+      {{ snackbarText }}
+    </v-snackbar>
+  </div>

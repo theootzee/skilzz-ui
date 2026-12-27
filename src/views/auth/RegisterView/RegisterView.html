@@ -1,6 +1,8 @@
   <div class="auth-wrapper">
     <div class="auth-card card">
-      <h1>⚡ Skilzz</h1>
+      <div style="display:flex;justify-content:center;margin-bottom:0.5rem;">
+        <AppLogo :size="48" />
+      </div>
       <p class="subtitle">Create your account</p>
 
       <div v-if="error" class="alert alert-error">{{ error }}</div>

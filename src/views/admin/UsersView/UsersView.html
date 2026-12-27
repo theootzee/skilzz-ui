@@ -1,5 +1,5 @@
   <div>
-    <!-- Header -->
+
     <div class="d-flex align-center justify-space-between mb-6">
       <div>
         <div class="text-h5 font-weight-bold">User Management</div>
@@ -12,7 +12,6 @@
       </v-btn>
     </div>
 
-    <!-- Role stat cards -->
     <v-row class="mb-6">
       <v-col v-for="stat in roleStats" :key="stat.role" cols="6" md="3">
         <v-card
@@ -41,9 +40,9 @@
 
     <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" closable @click:close="error = ''" />
 
-    <!-- Table card -->
+
     <v-card rounded="xl" elevation="0" border>
-      <!-- Toolbar -->
+
       <div class="d-flex align-center justify-space-between pa-4 border-b">
         <v-text-field
           v-model="search"
@@ -57,17 +56,15 @@
         />
 
         <div class="d-flex align-center ga-2">
-          <v-chip-group v-model="filterRole" column>
-            <v-chip
-              v-for="role in roles"
-              :key="role"
-              :value="role"
-              :color="roleColor(role)"
-              filter
-              variant="tonal"
-              size="small"
-            >{{ role }}</v-chip>
-          </v-chip-group>
+          <v-chip
+            v-for="role in roles"
+            :key="role"
+            :color="roleColor(role)"
+            :variant="filterRole === role ? 'flat' : 'tonal'"
+            size="small"
+            class="text-capitalize"
+            @click="toggleFilter(role)"
+          >{{ role }}</v-chip>
           <v-btn
             v-if="filterRole || search"
             variant="text"
@@ -78,24 +75,22 @@
         </div>
       </div>
 
-      <!-- Loading -->
       <div v-if="loading" class="d-flex justify-center pa-12">
         <v-progress-circular indeterminate color="primary" />
       </div>
 
-      <!-- Empty -->
       <div v-else-if="!filteredUsers.length" class="text-center pa-12">
         <v-icon icon="mdi-account-search" size="56" color="grey-lighten-1" class="mb-3" />
         <div class="text-body-1 text-medium-emphasis">No users found</div>
       </div>
 
-      <!-- Table -->
       <v-table v-else hover>
         <thead>
           <tr>
             <th class="text-left" style="width:40%;">User</th>
             <th class="text-left">Role</th>
             <th class="text-left">Joined</th>
+            <th class="text-left">Status</th>
             <th class="text-right">Actions</th>
           </tr>
         </thead>
@@ -107,12 +102,7 @@
                   <span class="text-body-2 font-weight-bold text-white">{{ initials(user) }}</span>
                 </v-avatar>
                 <div>
-                  <div class="d-flex align-center ga-2">
-                    <span class="font-weight-semibold text-body-1">{{ user.full_name }}</span>
-                    <v-chip v-if="user.is_blocked" color="error" variant="tonal" size="x-small" prepend-icon="mdi-cancel">
-                      Blocked
-                    </v-chip>
-                  </div>
+                  <div class="font-weight-semibold text-body-1">{{ user.full_name }}</div>
                   <div class="text-caption text-medium-emphasis">{{ user.email }}</div>
                 </div>
               </div>
@@ -127,20 +117,25 @@
               >{{ user.role }}</v-chip>
             </td>
             <td class="text-medium-emphasis text-body-2">{{ formatDate(user.created_at) }}</td>
+            <td>
+              <div class="d-flex align-center ga-2">
+                <v-switch
+                  :model-value="!user.is_blocked"
+                  color="success"
+                  base-color="error"
+                  density="compact"
+                  inset
+                  hide-details
+                  readonly
+                  @click="openBlock(user)"
+                />
+                <span
+                  class="text-caption font-weight-medium"
+                  :class="user.is_blocked ? 'text-error' : 'text-success'"
+                >{{ user.is_blocked ? 'Blocked' : 'Active' }}</span>
+              </div>
+            </td>
             <td class="text-right">
-              <v-tooltip :text="user.is_blocked ? 'Unblock user' : 'Block user'" location="top">
-                <template #activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    :icon="user.is_blocked ? 'mdi-account-check-outline' : 'mdi-account-cancel-outline'"
-                    variant="text"
-                    size="small"
-                    :color="user.is_blocked ? 'success' : 'warning'"
-                    class="mr-1"
-                    @click="openBlock(user)"
-                  />
-                </template>
-              </v-tooltip>
               <v-btn
                 icon="mdi-pencil-outline"
                 variant="text"
@@ -161,13 +156,12 @@
         </tbody>
       </v-table>
 
-      <!-- Footer -->
       <div class="d-flex align-center pa-4 border-t text-caption text-medium-emphasis">
         <span>{{ filteredUsers.length }} of {{ users.length }} users</span>
       </div>
     </v-card>
 
-    <!-- Dialogs -->
+
     <UserFormDialog v-model="formDialog" :user="selected" @saved="onSaved" />
 
     <ConfirmDialog
@@ -196,7 +190,7 @@
       v-model="blockDialog"
       :title="selected?.is_blocked ? 'Unblock User?' : 'Block User?'"
       :icon="selected?.is_blocked ? 'mdi-account-check' : 'mdi-account-cancel'"
-      :color="selected?.is_blocked ? 'success' : 'warning'"
+      :color="selected?.is_blocked ? 'success' : 'error'"
       :loading="blocking"
       :confirm-label="selected?.is_blocked ? 'Unblock' : 'Block'"
       @confirm="doBlock"

@@ -1,0 +1,26 @@
+.countdown__time {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums; /* digits keep a fixed width as they tick */
+}
+
+.countdown__icon {
+  display: block;
+  margin: 0 auto 2px;
+}
+
+.countdown--pulse {
+  animation: countdown-pulse 1s ease-in-out infinite;
+}
+
+@keyframes countdown-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}

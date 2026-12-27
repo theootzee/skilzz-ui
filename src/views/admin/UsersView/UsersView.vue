@@ -58,17 +58,42 @@ async function loadUsers() {
   }
 }
 
-function openCreate() { selected.value = null; formDialog.value = true }
-function openEdit(u)   { selected.value = u;    formDialog.value = true }
-function openDelete(u) { selected.value = u;    deleteDialog.value = true }
-function openBlock(u)  { selected.value = u;    blockDialog.value = true }
+function openCreate() { 
+  selected.value = null; 
+  formDialog.value = true 
+}
+
+function openEdit(u)   { 
+  selected.value = u;    
+  formDialog.value = true 
+}
+
+function openDelete(u) { 
+  selected.value = u;    
+  deleteDialog.value = true 
+}
+
+function openBlock(u)  { 
+  selected.value = u;    
+  blockDialog.value = true 
+}
+
+const roles = computed(() => {
+  return ['admin', 'tester', 'customer']
+});
 
 async function onSaved({ form, user }) {
   try {
-    user
-      ? await api.put(`/admin/users/${user.id}`, form)
-      : await api.post('/admin/users', form)
-    await loadUsers()
+    if (user) {
+      const { data } = await api.put(`/admin/users/${user.id}`, form)
+      const i = users.value.findIndex(u => u.id === data.id)
+      if (i !== -1) users.value[i] = data
+    }
+    else {
+      const { data } = await api.post('/admin/users', form)
+      // Show the new (or restored) user right away, without a full reload.
+      users.value = [data, ...users.value.filter(u => u.id !== data.id)]
+    }
   }
   catch (e) {
     error.value = e.response?.data?.message || 'Save failed.'
@@ -94,7 +119,7 @@ async function doDelete() {
   deleting.value = true
   try {
     await api.delete(`/admin/users/${selected.value.id}`)
-    await loadUsers()
+    users.value = users.value.filter(u => u.id !== selected.value.id)
     deleteDialog.value = false
   }
   catch (e) {

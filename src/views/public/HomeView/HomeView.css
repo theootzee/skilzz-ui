@@ -1,0 +1,23 @@
+.hero {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.12), transparent 40%);
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero-card {
+  transform: rotate(1.5deg);
+  transition: transform 0.3s ease;
+}
+.hero-card:hover {
+  transform: rotate(0deg);
+}
+
+.cta-band {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+}

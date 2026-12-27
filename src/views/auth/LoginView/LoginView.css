@@ -11,6 +11,14 @@
   left: 0;
 }
 
+.theme-toggle-corner {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  /* The gradient backdrop is dark, so keep the icon readable in both themes. */
+  color: #fff;
+}
+
 .auth-center {
   width: 100%;
   max-width: 440px;

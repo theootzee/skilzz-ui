@@ -38,19 +38,19 @@
             <v-col cols="12" md="4">
               <v-text-field
                 v-model.number="form.pass_score"
-                label="Min. Points to Pass *"
+                label="Correct answers to pass *"
                 type="number"
-                min="0"
+                min="1"
                 variant="outlined"
-                :rules="[required, minZero]"
-                hint="Points required"
+                :rules="[required, minOne]"
+                hint="How many must be right"
                 persistent-hint
               />
             </v-col>
             <v-col cols="12" md="4">
               <v-text-field
                 v-model.number="form.time_limit"
-                label="Time Limit (min)"
+                label="Total Time (min)"
                 type="number"
                 min="1"
                 variant="outlined"
@@ -66,6 +66,30 @@
                 color="success"
                 inset
                 hide-details
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field
+                v-model.number="form.questions_to_ask"
+                label="Questions per attempt"
+                type="number"
+                min="1"
+                variant="outlined"
+                clearable
+                hint="Empty = ask all. Set fewer to draw a random subset from the bank."
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field
+                v-model.number="form.seconds_per_question"
+                label="Seconds per question"
+                type="number"
+                min="5"
+                variant="outlined"
+                clearable
+                hint="Empty = no per-question limit"
+                persistent-hint
               />
             </v-col>
             <v-col cols="12">

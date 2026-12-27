@@ -77,7 +77,12 @@ async function handleSubmit() {
   saving.value = true
   error.value = ''
   try {
-    emit('saved', { form: { ...form.value, answers: form.value.answers.map((a, i) => ({ ...a, order: i })) }, question: props.question })
+    emit('saved', { 
+      form: { 
+        ...form.value, 
+        answers: form.value.answers.map((a, i) => ({ ...a, order: i })) }, 
+        question: props.question 
+      })
     close()
   }
   catch (e) {

@@ -1,0 +1,102 @@
+  <div class="public-shell">
+    <!-- Top navigation -->
+    <v-app-bar flat color="surface" border="b" class="px-2">
+      <RouterLink to="/" class="d-flex align-center text-decoration-none ml-2">
+        <AppLogo :size="32" />
+      </RouterLink>
+
+      <v-spacer />
+
+      <!-- Desktop nav -->
+      <div class="d-none d-md-flex align-center ga-1">
+        <v-btn
+          v-for="item in nav"
+          :key="item.to"
+          :to="item.to"
+          variant="text"
+          exact
+        >{{ item.title }}</v-btn>
+
+        <ThemeToggle />
+
+        <v-btn variant="text" :to="'/login'" class="ml-1">Sign In</v-btn>
+        <v-btn color="primary" variant="flat" :to="'/demo'" prepend-icon="mdi-rocket-launch-outline">
+          Try Live Demo
+        </v-btn>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <div class="d-flex d-md-none align-center">
+        <ThemeToggle />
+        <v-app-bar-nav-icon @click="drawer = !drawer" />
+      </div>
+    </v-app-bar>
+
+    <!-- Mobile drawer -->
+    <v-navigation-drawer v-model="drawer" location="right" temporary>
+      <v-list nav>
+        <v-list-item
+          v-for="item in nav"
+          :key="item.to"
+          :to="item.to"
+          :title="item.title"
+          exact
+        />
+        <v-divider class="my-2" />
+        <v-list-item :to="'/login'" title="Sign In" prepend-icon="mdi-login" />
+        <v-list-item :to="'/demo'" title="Try Live Demo" prepend-icon="mdi-rocket-launch-outline" base-color="primary" />
+      </v-list>
+    </v-navigation-drawer>
+
+    <!-- Page content -->
+    <v-main>
+      <RouterView />
+
+      <!-- Footer -->
+      <v-footer color="surface" class="d-block border-t pa-0">
+        <v-container class="py-10">
+          <v-row>
+            <v-col cols="12" md="4">
+              <AppLogo :size="30" />
+              <p class="text-body-2 text-medium-emphasis mt-3" style="max-width:280px;">
+                Skilzz helps companies build, assign and grade skills assessments to hire the right candidates with confidence.
+              </p>
+            </v-col>
+
+            <v-col cols="6" md="2">
+              <div class="text-subtitle-2 font-weight-bold mb-2">Product</div>
+              <div class="d-flex flex-column ga-1">
+                <RouterLink class="footer-link" to="/features">Features</RouterLink>
+                <RouterLink class="footer-link" to="/pricing">Pricing</RouterLink>
+                <RouterLink class="footer-link" to="/login">Sign In</RouterLink>
+              </div>
+            </v-col>
+
+            <v-col cols="6" md="2">
+              <div class="text-subtitle-2 font-weight-bold mb-2">Company</div>
+              <div class="d-flex flex-column ga-1">
+                <RouterLink class="footer-link" to="/about">About</RouterLink>
+                <RouterLink class="footer-link" to="/demo">Try Demo</RouterLink>
+              </div>
+            </v-col>
+
+            <v-col cols="12" md="4">
+              <div class="text-subtitle-2 font-weight-bold mb-2">Get started</div>
+              <p class="text-body-2 text-medium-emphasis mb-3">
+                See how Skilzz fits your hiring process.
+              </p>
+              <v-btn color="primary" variant="flat" :to="'/demo'" prepend-icon="mdi-rocket-launch-outline">
+                Try Live Demo
+              </v-btn>
+            </v-col>
+          </v-row>
+
+          <v-divider class="my-6" />
+
+          <div class="text-body-2 text-medium-emphasis">
+            © {{ year }} Skilzz. All rights reserved.
+          </div>
+        </v-container>
+      </v-footer>
+    </v-main>
+  </div>

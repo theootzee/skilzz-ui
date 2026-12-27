@@ -1,0 +1,110 @@
+  <v-dialog
+    :model-value="modelValue"
+    max-width="720"
+    scrollable
+    @update:model-value="$emit('update:modelValue', $event)"
+  >
+    <v-card rounded="xl">
+      <v-card-title class="pa-6 pb-3 d-flex align-center justify-space-between">
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-clipboard-text-search-outline" color="primary" />
+          Attempt Review
+        </div>
+        <v-btn icon="mdi-close" variant="text" size="small" @click="$emit('update:modelValue', false)" />
+      </v-card-title>
+
+      <v-divider />
+
+      <v-card-text class="pa-0" style="max-height:70vh;">
+        <div v-if="loading" class="d-flex justify-center pa-12">
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+
+        <template v-else-if="review">
+          <!-- Summary -->
+          <div class="pa-6 pb-2">
+            <div class="d-flex align-center justify-space-between mb-1">
+              <div>
+                <div class="text-subtitle-1 font-weight-bold">{{ review.user?.full_name }}</div>
+                <div class="text-caption text-medium-emphasis">{{ review.user?.email }}</div>
+              </div>
+              <v-chip
+                :color="review.passed ? 'success' : 'error'"
+                variant="flat"
+                :prepend-icon="review.passed ? 'mdi-check-circle' : 'mdi-close-circle'"
+              >{{ review.passed ? 'PASSED' : 'FAILED' }}</v-chip>
+            </div>
+
+            <v-row dense class="mt-2">
+              <v-col cols="6" sm="3">
+                <div class="text-caption text-medium-emphasis">Correct</div>
+                <div class="text-h6 font-weight-bold">{{ review.score }} / {{ review.max_score }}</div>
+              </v-col>
+              <v-col cols="6" sm="3">
+                <div class="text-caption text-medium-emphasis">Score</div>
+                <div class="text-h6 font-weight-bold">{{ review.percentage }}%</div>
+              </v-col>
+              <v-col cols="6" sm="3">
+                <div class="text-caption text-medium-emphasis">Answered</div>
+                <div class="text-h6 font-weight-bold">{{ review.answered_count }} / {{ review.total_questions }}</div>
+              </v-col>
+              <v-col cols="6" sm="3">
+                <div class="text-caption text-medium-emphasis">Total time</div>
+                <div class="text-h6 font-weight-bold">{{ formatDuration(review.duration_seconds) }}</div>
+              </v-col>
+            </v-row>
+
+            <div class="text-caption text-medium-emphasis mt-2">
+              Started {{ formatDate(review.started_at) }} · Finished {{ formatDate(review.completed_at) }}
+            </div>
+          </div>
+
+          <v-divider />
+
+          <!-- Per-question breakdown -->
+          <div class="pa-6 pt-4">
+            <div
+              v-for="(q, qi) in review.questions"
+              :key="q.id"
+              class="mb-5"
+            >
+              <div class="d-flex align-start ga-2 mb-2">
+                <v-icon
+                  :icon="q.is_correct ? 'mdi-check-circle' : (q.answered ? 'mdi-close-circle' : 'mdi-minus-circle-outline')"
+                  :color="q.is_correct ? 'success' : (q.answered ? 'error' : 'grey')"
+                  size="20"
+                  class="mt-1"
+                />
+                <div class="flex-grow-1">
+                  <span class="text-caption text-medium-emphasis">Q{{ qi + 1 }}</span>
+                  <div class="text-body-1 font-weight-medium">{{ q.question_text }}</div>
+                </div>
+              </div>
+
+              <div class="ml-7 d-flex flex-column ga-1">
+                <div
+                  v-for="a in q.answers"
+                  :key="a.id"
+                  class="d-flex align-center ga-2 text-body-2 px-3 py-2 rounded-lg"
+                  :style="answerStyle(a)"
+                >
+                  <v-icon
+                    :icon="a.selected ? 'mdi-checkbox-marked' : 'mdi-checkbox-blank-outline'"
+                    :color="a.selected ? (a.is_correct ? 'success' : 'error') : 'grey'"
+                    size="18"
+                  />
+                  <span>{{ a.answer_text }}</span>
+                  <v-spacer />
+                  <v-chip v-if="a.is_correct" size="x-small" color="success" variant="tonal">correct</v-chip>
+                  <v-chip v-else-if="a.selected" size="x-small" color="error" variant="tonal">chosen</v-chip>
+                </div>
+                <div v-if="!q.answered" class="text-caption text-medium-emphasis ml-1 mt-1">
+                  Not answered
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </v-card-text>
+    </v-card>
+  </v-dialog>

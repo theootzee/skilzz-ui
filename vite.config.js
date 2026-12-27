@@ -15,4 +15,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  define: {
+    __API_URL__: JSON.stringify(
+      process.env.NODE_ENV === 'production'
+        ? 'https://skilzz.synergize.co/api'
+        : 'http://localhost:8000/api'
+    ),
+  },
 })
